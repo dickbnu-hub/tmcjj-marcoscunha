@@ -18,7 +18,19 @@ model Professor {
   destaque     Boolean       @default(false)
   turmas       Turma[]
   agendamentos Agendamento[]
+  graduacoes   Graduacao[]
   criadoEm     DateTime      @default(now())
+}
+
+model Graduacao {
+  id          Int       @id @default(autoincrement())
+  nomeAluno   String
+  faixa       String
+  grau        Int?      // null = sem grau; para preta = Dan
+  professorId Int
+  professor   Professor @relation(fields: [professorId], references: [id])
+  status      String    @default("pendente") // pendente | aprovado | rejeitado
+  criadoEm   DateTime  @default(now())
 }
 
 model Turma {
