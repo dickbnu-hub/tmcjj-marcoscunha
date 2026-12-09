@@ -645,9 +645,218 @@ function TabProfessores({ onRefresh }: { onRefresh: () => void }) {
   );
 }
 
+// ─── Tab: Graduações ──────────────────────────────────────────────────────────
+
+interface GraduacaoAdmin {
+  id: number;
+  nomeAluno: string;
+  faixa: string;
+  grau: number | null;
+  status: string;
+  professor: { id: number; nome: string };
+  criadoEm: string;
+}
+
+interface ProfToken {
+  id: number;
+  nome: string;
+  faixa: string;
+  grau: number | null;
+  token: string | null;
+}
+
+const STATUS_GRAD: Record<string, string> = {
+  pendente: "Pendente",
+  aprovado: "Aprovado",
+  rejeitado: "Rejeitado",
+};
+const STATUS_GRAD_COR: Record<string, string> = {
+  pendente: "bg-yellow-50 text-yellow-700 border-yellow-200",
+  aprovado: "bg-green-50 text-green-700 border-green-200",
+  rejeitado: "bg-red-50 text-red-700 border-red-200",
+};
+
+function TabGraduacoes() {
+  const [graduacoes, setGraduacoes] = useState<GraduacaoAdmin[]>([]);
+  const [links, setLinks] = useState<ProfToken[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [gerandoLinks, setGerandoLinks] = useState(false);
+  const [copiado, setCopiado] = useState<number | null>(null);
+  const [msg, setMsg] = useState("");
+
+  const BASE_URL = typeof window !== "undefined" ? window.location.origin : "";
+
+  const carregar = async () => {
+    setLoading(true);
+    const [rg, rl] = await Promise.all([
+      fetch("/api/admin/graduacoes"),
+      fetch("/api/admin/professores/token"),
+    ]);
+    if (rg.ok) setGraduacoes(await rg.json());
+    if (rl.ok) setLinks(await rl.json());
+    setLoading(false);
+  };
+
+  useEffect(() => { carregar(); }, []);
+
+  const gerarLinks = async () => {
+    setGerandoLinks(true);
+    const res = await fetch("/api/admin/professores/token", { method: "POST" });
+    if (res.ok) setLinks(await res.json());
+    setGerandoLinks(false);
+  };
+
+  const copiar = (token: string, id: number) => {
+    navigator.clipboard.writeText(`${BASE_URL}/professor/${token}`);
+    setCopiado(id);
+    setTimeout(() => setCopiado(null), 2000);
+  };
+
+  const mudarStatus = async (id: number, status: string) => {
+    await fetch(`/api/admin/graduacoes/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    setMsg(status === "aprovado" ? "Aluno aprovado!" : "Rejeitado.");
+    setTimeout(() => setMsg(""), 2000);
+    carregar();
+  };
+
+  const excluir = async (id: number) => {
+    if (!confirm("Excluir esta graduação?")) return;
+    await fetch(`/api/admin/graduacoes/${id}`, { method: "DELETE" });
+    carregar();
+  };
+
+  const pendentes = graduacoes.filter((g) => g.status === "pendente").length;
+  const aprovados = graduacoes.filter((g) => g.status === "aprovado").length;
+
+  if (loading) return <div className="p-12 text-center text-[#8A8A8A] text-sm">Carregando...</div>;
+
+  return (
+    <div className="space-y-10">
+      {/* Resumo */}
+      <div className="grid grid-cols-3 gap-4">
+        {[
+          { label: "Total", value: graduacoes.length },
+          { label: "Pendentes", value: pendentes },
+          { label: "Aprovados", value: aprovados },
+        ].map((s) => (
+          <div key={s.label} className="bg-white p-5 border border-[#E5E5E5]">
+            <p className="text-xs font-bold tracking-widest uppercase text-[#8A8A8A]">{s.label}</p>
+            <p className="text-3xl font-black mt-1">{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Links dos professores */}
+      <div className="bg-white border border-[#E5E5E5]">
+        <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
+          <p className="text-xs font-bold tracking-widest uppercase text-[#4A4A4A]">Links dos Professores</p>
+          <div className="flex items-center gap-4">
+            {msg && <span className="text-xs text-green-600 font-medium">{msg}</span>}
+            <button
+              onClick={gerarLinks}
+              disabled={gerandoLinks}
+              className="px-4 py-2 bg-[#0A0A0A] text-white text-xs font-bold tracking-widest uppercase hover:bg-[#333] disabled:opacity-50"
+            >
+              {gerandoLinks ? "Gerando..." : "Gerar links"}
+            </button>
+          </div>
+        </div>
+        <div className="divide-y divide-[#F2F2F2]">
+          {links.filter((p) => p.token).map((p) => (
+            <div key={p.id} className="px-5 py-3 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold">{p.nome}</p>
+                <p className="text-xs text-[#8A8A8A]">{p.faixa}{p.grau ? ` · ${p.grau}° grau` : ""}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <code className="text-[10px] text-[#8A8A8A] hidden lg:block truncate max-w-[200px]">
+                  /professor/{p.token}
+                </code>
+                <button
+                  onClick={() => copiar(p.token!, p.id)}
+                  className="px-3 py-1.5 border border-[#E5E5E5] text-xs font-bold tracking-widest uppercase hover:border-[#0A0A0A] transition-colors"
+                >
+                  {copiado === p.id ? "✓ Copiado" : "Copiar link"}
+                </button>
+              </div>
+            </div>
+          ))}
+          {links.filter((p) => p.token).length === 0 && (
+            <p className="px-5 py-6 text-sm text-[#8A8A8A]">
+              Clique em &quot;Gerar links&quot; para criar os links individuais de cada professor.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Lista de graduações */}
+      <div className="bg-white border border-[#E5E5E5]">
+        <div className="px-5 py-4 border-b border-[#E5E5E5]">
+          <p className="text-xs font-bold tracking-widest uppercase text-[#4A4A4A]">Graduações submetidas</p>
+        </div>
+        {graduacoes.length === 0 ? (
+          <p className="px-5 py-10 text-sm text-[#8A8A8A]">Nenhuma graduação submetida ainda.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-[#E5E5E5] bg-[#F2F2F2]">
+                <tr>
+                  {["Aluno", "Nova Faixa", "Professor", "Status", ""].map((h) => (
+                    <th key={h} className="text-left px-4 py-3 text-xs font-bold tracking-widest uppercase text-[#4A4A4A]">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {graduacoes.map((g) => (
+                  <tr key={g.id} className="border-b border-[#F2F2F2] hover:bg-[#FAFAFA]">
+                    <td className="px-4 py-3 font-medium">{g.nomeAluno}</td>
+                    <td className="px-4 py-3 text-[#4A4A4A]">
+                      {g.faixa}{g.grau ? ` · ${g.grau}° ${g.faixa === "Faixa Preta" ? "Dan" : "Grau"}` : ""}
+                    </td>
+                    <td className="px-4 py-3 text-[#4A4A4A]">{g.professor.nome}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 border text-xs rounded-sm ${STATUS_GRAD_COR[g.status] ?? ""}`}>
+                        {STATUS_GRAD[g.status] ?? g.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {g.status !== "aprovado" && (
+                          <button onClick={() => mudarStatus(g.id, "aprovado")}
+                            className="text-xs font-bold text-green-700 hover:text-green-900 uppercase tracking-widest">
+                            Aprovar
+                          </button>
+                        )}
+                        {g.status !== "rejeitado" && (
+                          <button onClick={() => mudarStatus(g.id, "rejeitado")}
+                            className="text-xs text-[#8A8A8A] hover:text-red-600 uppercase tracking-widest">
+                            Rejeitar
+                          </button>
+                        )}
+                        <button onClick={() => excluir(g.id)}
+                          className="text-xs text-[#8A8A8A] hover:text-red-600 uppercase tracking-widest">
+                          Excluir
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 
-type Tab = "agendamentos" | "cronograma" | "professores";
+type Tab = "agendamentos" | "cronograma" | "professores" | "graduacoes";
 
 export default function AdminDashboard() {
   const [aba, setAba] = useState<Tab>("agendamentos");
@@ -674,6 +883,7 @@ export default function AdminDashboard() {
     { id: "agendamentos", label: "Agendamentos" },
     { id: "cronograma", label: "Cronograma" },
     { id: "professores", label: "Professores" },
+    { id: "graduacoes", label: "Graduações" },
   ];
 
   return (
@@ -706,6 +916,7 @@ export default function AdminDashboard() {
         {aba === "agendamentos" && <TabAgendamentos turmas={turmas} professores={professores} />}
         {aba === "cronograma" && <TabCronograma professores={professores} />}
         {aba === "professores" && <TabProfessores onRefresh={carregarBase} />}
+        {aba === "graduacoes" && <TabGraduacoes />}
       </div>
     </div>
   );
