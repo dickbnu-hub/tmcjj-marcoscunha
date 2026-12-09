@@ -702,7 +702,13 @@ function TabGraduacoes() {
   const gerarLinks = async () => {
     setGerandoLinks(true);
     const res = await fetch("/api/admin/professores/token", { method: "POST" });
-    if (res.ok) setLinks(await res.json());
+    if (res.ok) {
+      setLinks(await res.json());
+    } else {
+      const err = await res.text();
+      setMsg(`Erro ${res.status}: ${err}`);
+      setTimeout(() => setMsg(""), 5000);
+    }
     setGerandoLinks(false);
   };
 
