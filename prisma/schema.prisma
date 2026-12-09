@@ -16,6 +16,7 @@ model Professor {
   whatsapp     String
   foto         String        @default("/professores/placeholder.jpg")
   destaque     Boolean       @default(false)
+  token        String?       @unique
   turmas       Turma[]
   agendamentos Agendamento[]
   graduacoes   Graduacao[]
