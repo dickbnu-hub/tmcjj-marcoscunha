@@ -57,7 +57,13 @@ function FaixaSelector({ faixas, faixaSel, grauSel, onFaixa, onGrau }: {
 }
 
 interface Aluno { id?: number; nome: string; faixa: string; grau: string; dataGraduacao: string; status?: string; }
-interface ProfData { id: number; nome: string; parceiroNome: string | null; faixa: string; grau: number | null; graduacoes: { id: number; nomeAluno: string; faixa: string; grau: number | null; dataGraduacao: string | null; status: string }[]; }
+interface Parceiro { id: number; nome: string; faixa: string; grau: number | null; }
+interface ProfData {
+  id: number; nome: string; parceiroNome: string | null; parceiroId: number | null;
+  parceiro: Parceiro | null;
+  faixa: string; grau: number | null;
+  graduacoes: { id: number; nomeAluno: string; faixa: string; grau: number | null; dataGraduacao: string | null; status: string }[];
+}
 
 export default function ProfessorPage() {
   const { token } = useParams<{ token: string }>();
@@ -67,6 +73,9 @@ export default function ProfessorPage() {
   // Dados editáveis do professor
   const [faixaProf, setFaixaProf] = useState("");
   const [grauProf, setGrauProf] = useState("");
+  // Dados editáveis do parceiro (se houver)
+  const [faixaParceiro, setFaixaParceiro] = useState("");
+  const [grauParceiro, setGrauParceiro] = useState("");
 
   // Lista de alunos editável
   const [alunos, setAlunos] = useState<Aluno[]>([]);
@@ -89,6 +98,10 @@ export default function ProfessorPage() {
         setProf(data);
         setFaixaProf(data.faixa || "");
         setGrauProf(grauParaTexto(data.grau, data.faixa));
+        if (data.parceiro) {
+          setFaixaParceiro(data.parceiro.faixa || "");
+          setGrauParceiro(grauParaTexto(data.parceiro.grau, data.parceiro.faixa));
+        }
         setAlunos(data.graduacoes.map((g) => ({
           id: g.id,
           nome: g.nomeAluno,
@@ -117,12 +130,20 @@ export default function ProfessorPage() {
 
   async function salvar() {
     if (!faixaProf || !grauProf) { setErro("Selecione sua graduação."); return; }
+    if (prof?.parceiro && (!faixaParceiro || !grauParceiro)) {
+      setErro(`Selecione a graduação de ${prof.parceiro.nome}.`); return;
+    }
     setErro(""); setSalvando(true);
     try {
       const res = await fetch(`/api/professor/${token}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ faixa: faixaProf, grau: grauProf, alunos }),
+        body: JSON.stringify({
+          faixa: faixaProf, grau: grauProf,
+          faixaParceiro: faixaParceiro || undefined,
+          grauParceiro: grauParceiro || undefined,
+          alunos,
+        }),
       });
       if (!res.ok) throw new Error();
       setSalvo(true);
@@ -167,9 +188,11 @@ export default function ProfessorPage() {
           {prof.parceiroNome ? `${prof.nome} e ${prof.parceiroNome}` : prof.nome}
         </h1>
 
-        {/* Sua graduação */}
+        {/* Graduação — professor */}
         <div className="mt-8">
-          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#4A4A4A] mb-3">Sua graduação</p>
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#4A4A4A] mb-3">
+            {prof.parceiro ? `Graduação de ${prof.nome}` : "Sua graduação"}
+          </p>
           <FaixaSelector
             faixas={FAIXAS_PROFESSOR}
             faixaSel={faixaProf}
@@ -178,6 +201,22 @@ export default function ProfessorPage() {
             onGrau={setGrauProf}
           />
         </div>
+
+        {/* Graduação — parceiro */}
+        {prof.parceiro && (
+          <div className="mt-8">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#4A4A4A] mb-3">
+              Graduação de {prof.parceiro.nome}
+            </p>
+            <FaixaSelector
+              faixas={FAIXAS_PROFESSOR}
+              faixaSel={faixaParceiro}
+              grauSel={grauParceiro}
+              onFaixa={setFaixaParceiro}
+              onGrau={setGrauParceiro}
+            />
+          </div>
+        )}
 
         {/* Lista de alunos */}
         <div className="mt-10 border-t border-[#1a1a1a] pt-8">
