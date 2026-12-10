@@ -17,6 +17,7 @@ model Professor {
   foto         String        @default("/professores/placeholder.jpg")
   destaque     Boolean       @default(false)
   token        String?       @unique
+  assinatura   String?       // path: /assinaturas/nome.jpg
   parceiroNome String?       // ex: "Amanda Souza" — compartilha o link
   parceiroId   Int?          // FK para o professor parceiro
   parceiro     Professor?    @relation("ProfessorParceiro", fields: [parceiroId], references: [id])
