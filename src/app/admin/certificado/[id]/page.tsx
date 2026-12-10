@@ -131,14 +131,15 @@ export default function CertificadoPage() {
           {/* ── Student name ── */}
           <div className="cert-gothic" style={{
             position: "absolute",
-            top: "36%",
-            left: 0,
-            right: 0,
+            top: "41%",
+            left: "5%",
+            right: "5%",
             textAlign: "center",
-            fontSize: 38,
+            fontSize: 46,
             letterSpacing: 1,
             color: "#1A1A1A",
             lineHeight: 1,
+            transform: "translateY(-50%)",
           }}>
             {grad.nomeAluno}
           </div>
@@ -156,20 +157,17 @@ export default function CertificadoPage() {
             {grad.faixa}{grauLabel(grad.grau, grad.faixa)}
           </div>
 
-          {/* ── Date — covers template blank ── */}
-          <div className="cert-serif" style={{
+          {/* ── Date — preenche lacunas do template sem cobrir o texto ── */}
+          <div className="cert-gothic" style={{
             position: "absolute",
-            top: "73.2%",
-            left: "8%",
-            right: "8%",
+            top: "73.3%",
+            left: 0,
+            right: 0,
             textAlign: "center",
             fontSize: 13,
             color: "#1A1A1A",
-            background: "rgba(252,247,236,0.97)",
-            padding: "2px 10px",
-            borderRadius: 2,
           }}>
-            Data de expedição {dia} de {mes} de {ano}.
+            <span style={{ opacity: 0 }}>Data de expedição </span>{dia} de {mes} de {ano}.
           </div>
 
           {/* ── Luiz André signature overlay ── */}
@@ -188,7 +186,7 @@ export default function CertificadoPage() {
             <img
               src="/assinaturas/luiz-andre.jpg"
               alt="Assinatura Luiz André"
-              style={{ maxHeight: 70, maxWidth: "100%", objectFit: "contain" }}
+              style={{ maxHeight: 70, maxWidth: "100%", objectFit: "contain", filter: "contrast(4) brightness(1.5)" }}
             />
           </div>
 
@@ -213,7 +211,7 @@ export default function CertificadoPage() {
                 <BeltStrip faixa={prof.faixa} width={170} height={14} />
                 {prof.assinatura && (
                   <img src={prof.assinatura} alt="Assinatura"
-                    style={{ height: 44, maxWidth: 160, objectFit: "contain" }} />
+                    style={{ height: 44, maxWidth: 160, objectFit: "contain", filter: "contrast(4) brightness(1.5)" }} />
                 )}
                 <div className="cert-gothic" style={{ fontSize: 15, textAlign: "center", lineHeight: 1 }}>
                   {prof.nome}
@@ -228,7 +226,7 @@ export default function CertificadoPage() {
                 <BeltStrip faixa={prof.parceiro!.faixa} width={170} height={14} />
                 {prof.parceiro!.assinatura && (
                   <img src={prof.parceiro!.assinatura} alt="Assinatura"
-                    style={{ height: 44, maxWidth: 160, objectFit: "contain" }} />
+                    style={{ height: 44, maxWidth: 160, objectFit: "contain", filter: "contrast(4) brightness(1.5)" }} />
                 )}
                 <div className="cert-gothic" style={{ fontSize: 15, textAlign: "center", lineHeight: 1 }}>
                   {prof.parceiro!.nome}
@@ -242,7 +240,7 @@ export default function CertificadoPage() {
                 <BeltStrip faixa={prof.faixa} width={200} height={18} />
                 {prof.assinatura && (
                   <img src={prof.assinatura} alt="Assinatura"
-                    style={{ height: 60, maxWidth: 180, objectFit: "contain" }} />
+                    style={{ height: 60, maxWidth: 180, objectFit: "contain", filter: "contrast(4) brightness(1.5)" }} />
                 )}
                 <div className="cert-gothic" style={{ fontSize: 18, textAlign: "center", letterSpacing: 1 }}>
                   {prof.nome}
