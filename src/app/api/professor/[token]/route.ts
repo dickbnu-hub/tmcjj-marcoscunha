@@ -13,6 +13,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ tok
   const prof = await prisma.professor.findUnique({
     where: { token },
     include: { graduacoes: { orderBy: { nomeAluno: "asc" } } },
+    // parceiroNome included via default select
   });
   if (!prof) return NextResponse.json({ error: "Link inválido." }, { status: 404 });
   return NextResponse.json(prof);

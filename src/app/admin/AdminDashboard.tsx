@@ -660,6 +660,7 @@ interface GraduacaoAdmin {
 interface ProfToken {
   id: number;
   nome: string;
+  parceiroNome: string | null;
   faixa: string;
   grau: number | null;
   token: string | null;
@@ -775,7 +776,9 @@ function TabGraduacoes() {
           {links.filter((p) => p.token).map((p) => (
             <div key={p.id} className="px-5 py-3 flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold">{p.nome}</p>
+                <p className="text-sm font-semibold">
+                  {p.parceiroNome ? `${p.nome} e ${p.parceiroNome}` : p.nome}
+                </p>
                 <p className="text-xs text-[#8A8A8A]">{p.faixa}{p.grau ? ` · ${p.grau}° grau` : ""}</p>
               </div>
               <div className="flex items-center gap-3">

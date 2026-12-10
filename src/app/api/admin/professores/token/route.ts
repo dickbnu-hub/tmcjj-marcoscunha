@@ -15,7 +15,7 @@ export async function POST() {
   }
 
   const todos = await prisma.professor.findMany({
-    select: { id: true, nome: true, faixa: true, grau: true, token: true },
+    select: { id: true, nome: true, parceiroNome: true, faixa: true, grau: true, token: true },
     orderBy: { nome: "asc" },
   });
 
@@ -27,7 +27,7 @@ export async function GET() {
   if (!session.isLoggedIn) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
   const todos = await prisma.professor.findMany({
-    select: { id: true, nome: true, faixa: true, grau: true, token: true },
+    select: { id: true, nome: true, parceiroNome: true, faixa: true, grau: true, token: true },
     orderBy: { nome: "asc" },
   });
 

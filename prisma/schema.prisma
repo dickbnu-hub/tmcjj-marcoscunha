@@ -17,6 +17,7 @@ model Professor {
   foto         String        @default("/professores/placeholder.jpg")
   destaque     Boolean       @default(false)
   token        String?       @unique
+  parceiroNome String?       // ex: "Amanda Souza" — compartilha o link
   turmas       Turma[]
   agendamentos Agendamento[]
   graduacoes   Graduacao[]

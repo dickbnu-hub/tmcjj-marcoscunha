@@ -57,7 +57,7 @@ function FaixaSelector({ faixas, faixaSel, grauSel, onFaixa, onGrau }: {
 }
 
 interface Aluno { id?: number; nome: string; faixa: string; grau: string; status?: string; }
-interface ProfData { id: number; nome: string; faixa: string; grau: number | null; graduacoes: { id: number; nomeAluno: string; faixa: string; grau: number | null; status: string }[]; }
+interface ProfData { id: number; nome: string; parceiroNome: string | null; faixa: string; grau: number | null; graduacoes: { id: number; nomeAluno: string; faixa: string; grau: number | null; status: string }[]; }
 
 export default function ProfessorPage() {
   const { token } = useParams<{ token: string }>();
@@ -157,8 +157,12 @@ export default function ProfessorPage() {
         </div>
 
         {/* Nome do professor */}
-        <span className="text-xs font-semibold tracking-[0.3em] uppercase text-[#4A4A4A]">Área do professor</span>
-        <h1 className="mt-2 text-3xl font-black text-white tracking-tight">{prof.nome}</h1>
+        <span className="text-xs font-semibold tracking-[0.3em] uppercase text-[#4A4A4A]">
+          {prof.parceiroNome ? "Área das professoras" : "Área do professor"}
+        </span>
+        <h1 className="mt-2 text-3xl font-black text-white tracking-tight">
+          {prof.parceiroNome ? `${prof.nome} e ${prof.parceiroNome}` : prof.nome}
+        </h1>
 
         {/* Sua graduação */}
         <div className="mt-8">
