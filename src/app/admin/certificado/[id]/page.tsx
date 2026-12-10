@@ -178,20 +178,17 @@ export default function CertificadoPage() {
             top: "77%",
             left: "3%",
             width: "43%",
-            height: 80,
+            height: 76,
+            background: "white",
+            mixBlendMode: "multiply",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}>
             <img
               src="/assinaturas/luiz-andre.jpg"
-              alt="Assinatura"
-              style={{
-                maxHeight: 70,
-                maxWidth: "100%",
-                objectFit: "contain",
-                mixBlendMode: "multiply",
-              }}
+              alt="Assinatura Luiz André"
+              style={{ maxHeight: 70, maxWidth: "100%", objectFit: "contain" }}
             />
           </div>
 
@@ -202,6 +199,8 @@ export default function CertificadoPage() {
             left: "52%",
             right: "3%",
             bottom: "2%",
+            background: "white",
+            mixBlendMode: "multiply",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
@@ -214,7 +213,7 @@ export default function CertificadoPage() {
                 <BeltStrip faixa={prof.faixa} width={170} height={14} />
                 {prof.assinatura && (
                   <img src={prof.assinatura} alt="Assinatura"
-                    style={{ height: 44, maxWidth: 160, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    style={{ height: 44, maxWidth: 160, objectFit: "contain" }} />
                 )}
                 <div className="cert-gothic" style={{ fontSize: 15, textAlign: "center", lineHeight: 1 }}>
                   {prof.nome}
@@ -229,7 +228,7 @@ export default function CertificadoPage() {
                 <BeltStrip faixa={prof.parceiro!.faixa} width={170} height={14} />
                 {prof.parceiro!.assinatura && (
                   <img src={prof.parceiro!.assinatura} alt="Assinatura"
-                    style={{ height: 44, maxWidth: 160, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    style={{ height: 44, maxWidth: 160, objectFit: "contain" }} />
                 )}
                 <div className="cert-gothic" style={{ fontSize: 15, textAlign: "center", lineHeight: 1 }}>
                   {prof.parceiro!.nome}
@@ -243,7 +242,7 @@ export default function CertificadoPage() {
                 <BeltStrip faixa={prof.faixa} width={200} height={18} />
                 {prof.assinatura && (
                   <img src={prof.assinatura} alt="Assinatura"
-                    style={{ height: 60, maxWidth: 180, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    style={{ height: 60, maxWidth: 180, objectFit: "contain" }} />
                 )}
                 <div className="cert-gothic" style={{ fontSize: 18, textAlign: "center", letterSpacing: 1 }}>
                   {prof.nome}
