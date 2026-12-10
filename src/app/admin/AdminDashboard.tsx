@@ -846,6 +846,12 @@ function TabGraduacoes() {
                             Aprovar
                           </button>
                         )}
+                        {g.status === "aprovado" && (
+                          <a href={`/admin/certificado/${g.id}`} target="_blank" rel="noreferrer"
+                            className="text-xs font-bold text-blue-700 hover:text-blue-900 uppercase tracking-widest">
+                            Certificado
+                          </a>
+                        )}
                         {g.status !== "rejeitado" && (
                           <button onClick={() => mudarStatus(g.id, "rejeitado")}
                             className="text-xs text-[#8A8A8A] hover:text-red-600 uppercase tracking-widest">
