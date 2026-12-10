@@ -122,7 +122,7 @@ export default function CertificadoPage() {
           width: 1240,
           height: 877,
           position: "relative",
-          backgroundImage: "url('/certificado-template.webp')",
+          backgroundImage: "url('/certificado-template.png')",
           backgroundSize: "100% 100%",
           backgroundRepeat: "no-repeat",
           overflow: "hidden",
@@ -168,28 +168,10 @@ export default function CertificadoPage() {
             {ano}
           </span>
 
-          {/* ── Luiz André signature overlay ── */}
-          <div style={{
-            position: "absolute",
-            top: "72%",
-            left: "3%",
-            width: "43%",
-            height: 90,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}>
-            <img
-              src="/assinaturas/luiz-andre.png"
-              alt="Assinatura Luiz André"
-              style={{ maxHeight: 85, maxWidth: "100%", objectFit: "contain", filter: "grayscale(1) contrast(8) brightness(0.2)" }}
-            />
-          </div>
-
           {/* ── Right: professor section ── */}
           <div style={{
             position: "absolute",
-            top: "65%",
+            top: "75%",
             left: "52%",
             right: "3%",
             bottom: "9%",
@@ -205,7 +187,7 @@ export default function CertificadoPage() {
                 <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   {prof.assinatura && (
                     <img src={prof.assinatura} alt="Assinatura"
-                      style={{ height: 65, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(8) brightness(0.2)" }} />
+                      style={{ height: 40, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(8) brightness(0.2)" }} />
                   )}
                   <BeltStrip faixa={prof.faixa} width={150} height={14} />
                   <div className="cert-gothic" style={{ fontSize: 22, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
@@ -222,7 +204,7 @@ export default function CertificadoPage() {
                 <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   {prof.parceiro!.assinatura && (
                     <img src={prof.parceiro!.assinatura} alt="Assinatura"
-                      style={{ height: 65, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(8) brightness(0.2)" }} />
+                      style={{ height: 40, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(8) brightness(0.2)" }} />
                   )}
                   <BeltStrip faixa={prof.parceiro!.faixa} width={150} height={14} />
                   <div className="cert-gothic" style={{ fontSize: 22, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
@@ -237,7 +219,7 @@ export default function CertificadoPage() {
               <>
                 {prof.assinatura && (
                   <img src={prof.assinatura} alt="Assinatura"
-                    style={{ height: 80, maxWidth: 200, objectFit: "contain", filter: "grayscale(1) contrast(8) brightness(0.2)" }} />
+                    style={{ height: 50, maxWidth: 200, objectFit: "contain", filter: "grayscale(1) contrast(8) brightness(0.2)" }} />
                 )}
                 <BeltStrip faixa={prof.faixa} width={200} height={18} />
                 <div className="cert-gothic" style={{ fontSize: 20, textAlign: "center", letterSpacing: 1, marginTop: 4 }}>
