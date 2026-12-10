@@ -652,6 +652,7 @@ interface GraduacaoAdmin {
   nomeAluno: string;
   faixa: string;
   grau: number | null;
+  dataGraduacao: string | null;
   status: string;
   professor: { id: number; nome: string };
   criadoEm: string;
@@ -814,7 +815,7 @@ function TabGraduacoes() {
             <table className="w-full text-sm">
               <thead className="border-b border-[#E5E5E5] bg-[#F2F2F2]">
                 <tr>
-                  {["Aluno", "Nova Faixa", "Professor", "Status", ""].map((h) => (
+                  {["Aluno", "Nova Faixa", "Data", "Professor", "Status", ""].map((h) => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-bold tracking-widest uppercase text-[#4A4A4A]">{h}</th>
                   ))}
                 </tr>
@@ -825,6 +826,11 @@ function TabGraduacoes() {
                     <td className="px-4 py-3 font-medium">{g.nomeAluno}</td>
                     <td className="px-4 py-3 text-[#4A4A4A]">
                       {g.faixa}{g.grau ? ` · ${g.grau}° ${g.faixa === "Faixa Preta" ? "Dan" : "Grau"}` : ""}
+                    </td>
+                    <td className="px-4 py-3 text-[#4A4A4A] text-xs">
+                      {g.dataGraduacao
+                        ? new Date(g.dataGraduacao).toLocaleDateString("pt-BR")
+                        : <span className="text-[#C0C0C0]">—</span>}
                     </td>
                     <td className="px-4 py-3 text-[#4A4A4A]">{g.professor.nome}</td>
                     <td className="px-4 py-3">

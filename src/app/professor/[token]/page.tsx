@@ -56,8 +56,8 @@ function FaixaSelector({ faixas, faixaSel, grauSel, onFaixa, onGrau }: {
   );
 }
 
-interface Aluno { id?: number; nome: string; faixa: string; grau: string; status?: string; }
-interface ProfData { id: number; nome: string; parceiroNome: string | null; faixa: string; grau: number | null; graduacoes: { id: number; nomeAluno: string; faixa: string; grau: number | null; status: string }[]; }
+interface Aluno { id?: number; nome: string; faixa: string; grau: string; dataGraduacao: string; status?: string; }
+interface ProfData { id: number; nome: string; parceiroNome: string | null; faixa: string; grau: number | null; graduacoes: { id: number; nomeAluno: string; faixa: string; grau: number | null; dataGraduacao: string | null; status: string }[]; }
 
 export default function ProfessorPage() {
   const { token } = useParams<{ token: string }>();
@@ -75,6 +75,7 @@ export default function ProfessorPage() {
   const [nomeAluno, setNomeAluno] = useState("");
   const [faixaAluno, setFaixaAluno] = useState("");
   const [grauAluno, setGrauAluno] = useState("");
+  const [dataGraduacao, setDataGraduacao] = useState("");
 
   const [salvando, setSalvando] = useState(false);
   const [salvo, setSalvo] = useState(false);
@@ -93,6 +94,7 @@ export default function ProfessorPage() {
           nome: g.nomeAluno,
           faixa: g.faixa,
           grau: grauParaTexto(g.grau, g.faixa),
+          dataGraduacao: g.dataGraduacao ? g.dataGraduacao.substring(0, 10) : "",
           status: g.status,
         })));
       })
@@ -100,12 +102,13 @@ export default function ProfessorPage() {
   }, [token]);
 
   function adicionarAluno() {
-    if (!nomeAluno.trim() || !faixaAluno || !grauAluno) {
-      setErro("Preencha todos os campos do aluno."); return;
+    if (!nomeAluno.trim() || !faixaAluno || !grauAluno || !dataGraduacao) {
+      setErro("Preencha todos os campos do aluno, incluindo a data."); return;
     }
     setErro("");
-    setAlunos((prev) => [...prev, { nome: nomeAluno.trim(), faixa: faixaAluno, grau: grauAluno, status: "pendente" }]);
+    setAlunos((prev) => [...prev, { nome: nomeAluno.trim(), faixa: faixaAluno, grau: grauAluno, dataGraduacao, status: "pendente" }]);
     setNomeAluno(""); setFaixaAluno(""); setGrauAluno("");
+    // mantém a data para o próximo aluno da mesma cerimônia
   }
 
   function removerAluno(i: number) {
@@ -192,6 +195,11 @@ export default function ProfessorPage() {
                   <div>
                     <p className="text-white text-sm font-semibold">{a.nome}</p>
                     <p className="text-[#8A8A8A] text-xs">{a.faixa} · {a.grau}</p>
+                    {a.dataGraduacao && (
+                      <p className="text-[#4A4A4A] text-[10px] mt-0.5">
+                        {new Date(a.dataGraduacao + "T12:00:00").toLocaleDateString("pt-BR")}
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center gap-3">
                     {a.status === "aprovado" && (
@@ -218,6 +226,15 @@ export default function ProfessorPage() {
               placeholder="Nome completo do aluno"
               className="w-full bg-[#111111] border border-[#1a1a1a] text-white placeholder-[#4A4A4A] px-4 py-3 text-sm focus:outline-none focus:border-[#4A4A4A] transition-colors"
             />
+            <div>
+              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#4A4A4A] mb-2">Data da graduação</p>
+              <input
+                type="date"
+                value={dataGraduacao}
+                onChange={(e) => setDataGraduacao(e.target.value)}
+                className="w-full bg-[#111111] border border-[#1a1a1a] text-white px-4 py-3 text-sm focus:outline-none focus:border-[#4A4A4A] transition-colors [color-scheme:dark]"
+              />
+            </div>
             <FaixaSelector
               faixas={FAIXAS_ALUNO}
               faixaSel={faixaAluno}
@@ -228,7 +245,7 @@ export default function ProfessorPage() {
             <button
               type="button"
               onClick={adicionarAluno}
-              disabled={!nomeAluno || !faixaAluno || !grauAluno}
+              disabled={!nomeAluno || !faixaAluno || !grauAluno || !dataGraduacao}
               className="w-full py-3 border border-white/30 text-white text-xs font-bold tracking-widest uppercase disabled:opacity-30 hover:border-white transition-colors"
             >
               + Adicionar à lista

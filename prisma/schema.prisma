@@ -31,8 +31,9 @@ model Graduacao {
   grau        Int?      // null = sem grau; para preta = Dan
   professorId Int
   professor   Professor @relation(fields: [professorId], references: [id])
-  status      String    @default("pendente") // pendente | aprovado | rejeitado
-  criadoEm   DateTime  @default(now())
+  status          String    @default("pendente") // pendente | aprovado | rejeitado
+  dataGraduacao   DateTime?
+  criadoEm        DateTime  @default(now())
 }
 
 model Turma {

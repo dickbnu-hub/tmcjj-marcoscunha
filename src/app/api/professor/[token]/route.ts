@@ -25,7 +25,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const prof = await prisma.professor.findUnique({ where: { token } });
   if (!prof) return NextResponse.json({ error: "Link inválido." }, { status: 404 });
 
-  const { faixa, grau, alunos } = await req.json();
+  const { faixa, grau, alunos } = await req.json() as {
+    faixa: string;
+    grau: string;
+    alunos: { nome: string; faixa: string; grau: string; dataGraduacao?: string }[];
+  };
 
   // Atualiza dados do professor
   await prisma.professor.update({
@@ -40,10 +44,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
 
   if (Array.isArray(alunos) && alunos.length > 0) {
     await prisma.graduacao.createMany({
-      data: alunos.map((a: { nome: string; faixa: string; grau: string }) => ({
+      data: alunos.map((a) => ({
         nomeAluno: a.nome,
         faixa: a.faixa,
         grau: parseGrau(a.grau),
+        dataGraduacao: a.dataGraduacao ? new Date(a.dataGraduacao) : null,
         professorId: prof.id,
         status: "pendente",
       })),
