@@ -172,10 +172,10 @@ export default function CertificadoPage() {
           {/* ── Luiz André signature overlay ── */}
           <div style={{
             position: "absolute",
-            top: "77%",
+            top: "72%",
             left: "3%",
             width: "43%",
-            height: 76,
+            height: 90,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -183,7 +183,7 @@ export default function CertificadoPage() {
             <img
               src="/assinaturas/luiz-andre.png"
               alt="Assinatura Luiz André"
-              style={{ maxHeight: 70, maxWidth: "100%", objectFit: "contain", mixBlendMode: "multiply" }}
+              style={{ maxHeight: 85, maxWidth: "100%", objectFit: "contain", filter: "grayscale(1) contrast(6) brightness(0.35)" }}
             />
           </div>
 
@@ -203,16 +203,16 @@ export default function CertificadoPage() {
             {isDuo ? (
               <div style={{ display: "flex", flexDirection: "row", width: "100%", gap: 6, alignItems: "flex-start" }}>
                 {/* Professor 1 (Bruna) */}
-                <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-                  <BeltStrip faixa={prof.faixa} width={150} height={14} />
+                <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   {prof.assinatura && (
                     <img src={prof.assinatura} alt="Assinatura"
-                      style={{ height: 42, maxWidth: 140, objectFit: "contain", mixBlendMode: "multiply" }} />
+                      style={{ height: 65, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(6) brightness(0.35)" }} />
                   )}
-                  <div className="cert-gothic" style={{ fontSize: 14, textAlign: "center", lineHeight: 1 }}>
+                  <BeltStrip faixa={prof.faixa} width={150} height={14} />
+                  <div className="cert-gothic" style={{ fontSize: 18, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
                     {prof.nome}
                   </div>
-                  <div className="cert-serif" style={{ fontSize: 10, textAlign: "center", color: "#333" }}>
+                  <div className="cert-serif" style={{ fontSize: 11, textAlign: "center", color: "#333" }}>
                     {prof.faixa}{grauLabel(prof.grau, prof.faixa)}
                   </div>
                 </div>
@@ -220,28 +220,28 @@ export default function CertificadoPage() {
                 <div style={{ width: 1, background: "rgba(0,0,0,0.2)", alignSelf: "stretch" }} />
 
                 {/* Professor 2 (Amanda) */}
-                <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-                  <BeltStrip faixa={prof.parceiro!.faixa} width={150} height={14} />
+                <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   {prof.parceiro!.assinatura && (
                     <img src={prof.parceiro!.assinatura} alt="Assinatura"
-                      style={{ height: 42, maxWidth: 140, objectFit: "contain", mixBlendMode: "multiply" }} />
+                      style={{ height: 65, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(6) brightness(0.35)" }} />
                   )}
-                  <div className="cert-gothic" style={{ fontSize: 14, textAlign: "center", lineHeight: 1 }}>
+                  <BeltStrip faixa={prof.parceiro!.faixa} width={150} height={14} />
+                  <div className="cert-gothic" style={{ fontSize: 18, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
                     {prof.parceiro!.nome}
                   </div>
-                  <div className="cert-serif" style={{ fontSize: 10, textAlign: "center", color: "#333" }}>
+                  <div className="cert-serif" style={{ fontSize: 11, textAlign: "center", color: "#333" }}>
                     {prof.parceiro!.faixa}{grauLabel(prof.parceiro!.grau, prof.parceiro!.faixa)}
                   </div>
                 </div>
               </div>
             ) : (
               <>
-                <BeltStrip faixa={prof.faixa} width={200} height={18} />
                 {prof.assinatura && (
                   <img src={prof.assinatura} alt="Assinatura"
-                    style={{ height: 60, maxWidth: 180, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    style={{ height: 80, maxWidth: 200, objectFit: "contain", filter: "grayscale(1) contrast(6) brightness(0.35)" }} />
                 )}
-                <div className="cert-gothic" style={{ fontSize: 18, textAlign: "center", letterSpacing: 1 }}>
+                <BeltStrip faixa={prof.faixa} width={200} height={18} />
+                <div className="cert-gothic" style={{ fontSize: 20, textAlign: "center", letterSpacing: 1, marginTop: 4 }}>
                   {prof.nome}
                 </div>
                 <div className="cert-serif" style={{ fontSize: 12, textAlign: "center", color: "#333" }}>
