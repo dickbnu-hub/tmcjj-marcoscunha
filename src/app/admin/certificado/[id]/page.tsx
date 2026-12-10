@@ -157,17 +157,16 @@ export default function CertificadoPage() {
             {grad.faixa}{grauLabel(grad.grau, grad.faixa)}
           </div>
 
-          {/* ── Date — apenas os valores nas lacunas do template ── */}
-          <div className="cert-gothic" style={{
-            position: "absolute",
-            top: "73.3%",
-            left: "47%",
-            fontSize: 13,
-            color: "#1A1A1A",
-            whiteSpace: "nowrap",
-          }}>
-            {dia} de {mes} de {ano}.
-          </div>
+          {/* ── Date — cada valor na sua lacuna, sem "de" extra ── */}
+          <span className="cert-gothic" style={{ position: "absolute", top: "73.3%", left: "47%", fontSize: 13, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+            {dia}
+          </span>
+          <span className="cert-gothic" style={{ position: "absolute", top: "73.3%", left: "52%", fontSize: 13, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+            {mes}
+          </span>
+          <span className="cert-gothic" style={{ position: "absolute", top: "73.3%", left: "63%", fontSize: 13, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+            {ano}
+          </span>
 
           {/* ── Luiz André signature overlay ── */}
           <div style={{
@@ -193,11 +192,11 @@ export default function CertificadoPage() {
             top: "74%",
             left: "52%",
             right: "3%",
-            bottom: "2%",
+            bottom: "9%",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: "flex-start",
             gap: isDuo ? 2 : 6,
           }}>
             {isDuo ? (
@@ -209,10 +208,10 @@ export default function CertificadoPage() {
                       style={{ height: 65, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(6) brightness(0.35)" }} />
                   )}
                   <BeltStrip faixa={prof.faixa} width={150} height={14} />
-                  <div className="cert-gothic" style={{ fontSize: 18, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
+                  <div className="cert-gothic" style={{ fontSize: 22, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
                     {prof.nome}
                   </div>
-                  <div className="cert-serif" style={{ fontSize: 11, textAlign: "center", color: "#333" }}>
+                  <div className="cert-serif" style={{ fontSize: 12, textAlign: "center", color: "#333" }}>
                     {prof.faixa}{grauLabel(prof.grau, prof.faixa)}
                   </div>
                 </div>
@@ -226,10 +225,10 @@ export default function CertificadoPage() {
                       style={{ height: 65, maxWidth: 150, objectFit: "contain", filter: "grayscale(1) contrast(6) brightness(0.35)" }} />
                   )}
                   <BeltStrip faixa={prof.parceiro!.faixa} width={150} height={14} />
-                  <div className="cert-gothic" style={{ fontSize: 18, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
+                  <div className="cert-gothic" style={{ fontSize: 22, textAlign: "center", lineHeight: 1.1, marginTop: 2 }}>
                     {prof.parceiro!.nome}
                   </div>
-                  <div className="cert-serif" style={{ fontSize: 11, textAlign: "center", color: "#333" }}>
+                  <div className="cert-serif" style={{ fontSize: 12, textAlign: "center", color: "#333" }}>
                     {prof.parceiro!.faixa}{grauLabel(prof.parceiro!.grau, prof.parceiro!.faixa)}
                   </div>
                 </div>
