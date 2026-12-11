@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { QRCodeSVG } from "qrcode.react";
 
 const MESES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -110,6 +111,17 @@ export default function CertificadoPage() {
           backgroundRepeat: "no-repeat",
           overflow: "hidden",
         }}>
+
+          {/* QR Code — canto superior direito, abaixo da moldura */}
+          <div style={{ position: "absolute", top: "7%", right: "3%" }}>
+            <QRCodeSVG
+              value={typeof window !== "undefined" ? `${window.location.origin}/verificar/${id}` : `/verificar/${id}`}
+              size={72}
+              bgColor="transparent"
+              fgColor="#1A1A1A"
+              level="M"
+            />
+          </div>
 
           {/* Nome do aluno — entre "Certificamos a" e "a graduação de" */}
           <div className="cert-gothic" style={{
