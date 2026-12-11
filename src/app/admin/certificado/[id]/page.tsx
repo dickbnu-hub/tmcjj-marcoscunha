@@ -141,13 +141,13 @@ export default function CertificadoPage() {
           </div>
 
           {/* Data — três spans nas lacunas do template */}
-          <span className="cert-gothic" style={{ position: "absolute", top: "73.3%", left: "47%", fontSize: 13, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+          <span className="cert-gothic" style={{ position: "absolute", top: "73%", left: "47%", fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
             {dia}
           </span>
-          <span className="cert-gothic" style={{ position: "absolute", top: "73.3%", left: "54%", fontSize: 13, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+          <span className="cert-gothic" style={{ position: "absolute", top: "73%", left: "54%", fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
             {mes}
           </span>
-          <span className="cert-gothic" style={{ position: "absolute", top: "73.3%", left: "65%", fontSize: 13, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+          <span className="cert-gothic" style={{ position: "absolute", top: "73%", left: "65%", fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
             {ano}
           </span>
 
