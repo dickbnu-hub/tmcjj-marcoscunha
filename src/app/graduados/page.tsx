@@ -26,6 +26,7 @@ function grauLabel(grau: number | null, faixa: string) {
 
 export default async function GraduadosPage() {
   const graduacoes = await prisma.graduacao.findMany({
+    where: { publicada: true },
     orderBy: { dataGraduacao: "desc" },
     select: {
       id: true,
@@ -33,7 +34,7 @@ export default async function GraduadosPage() {
       faixa: true,
       grau: true,
       dataGraduacao: true,
-      professor: { select: { nome: true } },
+      professor: { select: { nome: true, parceiro: { select: { nome: true } } } },
     },
   });
 
@@ -91,7 +92,9 @@ export default async function GraduadosPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-white/50 hidden sm:table-cell">{g.professor.nome}</td>
+                    <td className="px-5 py-4 text-white/50 hidden sm:table-cell">
+                      {g.professor.nome}{g.professor.parceiro ? ` / ${g.professor.parceiro.nome}` : ""}
+                    </td>
                     <td className="px-5 py-4 text-white/40 hidden md:table-cell">{dataFmt}</td>
                     <td className="px-5 py-4 text-right">
                       <Link

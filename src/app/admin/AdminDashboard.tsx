@@ -654,6 +654,7 @@ interface GraduacaoAdmin {
   grau: number | null;
   dataGraduacao: string | null;
   status: string;
+  publicada: boolean;
   professor: { id: number; nome: string };
   criadoEm: string;
 }
@@ -727,6 +728,17 @@ function TabGraduacoes() {
       body: JSON.stringify({ status }),
     });
     setMsg(status === "aprovado" ? "Aluno aprovado!" : "Rejeitado.");
+    setTimeout(() => setMsg(""), 2000);
+    carregar();
+  };
+
+  const togglePublicada = async (id: number, publicada: boolean) => {
+    await fetch(`/api/admin/graduacoes/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ publicada }),
+    });
+    setMsg(publicada ? "Publicado no site!" : "Removido do site.");
     setTimeout(() => setMsg(""), 2000);
     carregar();
   };
@@ -851,6 +863,19 @@ function TabGraduacoes() {
                             className="text-xs font-bold text-blue-700 hover:text-blue-900 uppercase tracking-widest">
                             Certificado
                           </a>
+                        )}
+                        {g.status === "aprovado" && (
+                          <button
+                            onClick={() => togglePublicada(g.id, !g.publicada)}
+                            className={`text-xs font-bold uppercase tracking-widest ${
+                              g.publicada
+                                ? "text-green-700 hover:text-red-600"
+                                : "text-[#8A8A8A] hover:text-green-700"
+                            }`}
+                            title={g.publicada ? "Clique para remover do site" : "Clique para publicar no site"}
+                          >
+                            {g.publicada ? "✓ Publicado" : "Publicar"}
+                          </button>
                         )}
                         {g.status !== "rejeitado" && (
                           <button onClick={() => mudarStatus(g.id, "rejeitado")}

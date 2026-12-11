@@ -36,6 +36,7 @@ model Graduacao {
   professorId Int
   professor   Professor @relation(fields: [professorId], references: [id])
   status          String    @default("pendente") // pendente | aprovado | rejeitado
+  publicada       Boolean   @default(false)
   dataGraduacao   DateTime?
   criadoEm        DateTime  @default(now())
 }

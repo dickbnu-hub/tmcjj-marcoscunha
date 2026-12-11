@@ -35,7 +35,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ id: 
       faixa: true,
       grau: true,
       dataGraduacao: true,
-      professor: { select: { nome: true, faixa: true } },
+      professor: { select: { nome: true, faixa: true, parceiro: { select: { nome: true } } } },
     },
   });
 
@@ -88,7 +88,9 @@ export default async function VerificarPage({ params }: { params: Promise<{ id: 
           </div>
           <div>
             <p className="text-white/40 text-xs uppercase tracking-widest mb-1">Professor</p>
-            <p className="text-white">{grad.professor.nome}</p>
+            <p className="text-white">
+              {grad.professor.nome}{grad.professor.parceiro ? ` / ${grad.professor.parceiro.nome}` : ""}
+            </p>
           </div>
           <div>
             <p className="text-white/40 text-xs uppercase tracking-widest mb-1">Data de Graduação</p>
