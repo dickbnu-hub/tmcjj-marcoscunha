@@ -113,7 +113,7 @@ export default function CertificadoPage() {
         }}>
 
           {/* QR Code — canto superior direito, dentro da moldura */}
-          <div style={{ position: "absolute", top: "9%", right: "3%", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+          <div style={{ position: "absolute", top: "13%", right: "5%", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
             <QRCodeSVG
               value={typeof window !== "undefined" ? `${window.location.origin}/verificar/${id}` : `/verificar/${id}`}
               size={62}
