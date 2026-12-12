@@ -32,6 +32,7 @@ interface ProfessorAdmin {
   faixa: string;
   grau: number | null;
   whatsapp: string;
+  cpf: string | null;
   destaque: boolean;
 }
 
@@ -463,7 +464,7 @@ function TabProfessores({ onRefresh }: { onRefresh: () => void }) {
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [draft, setDraft] = useState<Partial<ProfessorAdmin>>({});
   const [novaForm, setNovaForm] = useState(false);
-  const [novoProf, setNovoProf] = useState({ nome: "", apelido: "", faixa: "Branca", grau: "", whatsapp: "" });
+  const [novoProf, setNovoProf] = useState({ nome: "", apelido: "", faixa: "Branca", grau: "", whatsapp: "", cpf: "" });
   const [salvando, setSalvando] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -503,7 +504,7 @@ function TabProfessores({ onRefresh }: { onRefresh: () => void }) {
       body: JSON.stringify(novoProf),
     });
     setSalvando(false);
-    if (res.ok) { setNovaForm(false); setNovoProf({ nome: "", apelido: "", faixa: "Branca", grau: "", whatsapp: "" }); setMsg("Professor criado!"); setTimeout(() => setMsg(""), 2000); carregar(); onRefresh(); }
+    if (res.ok) { setNovaForm(false); setNovoProf({ nome: "", apelido: "", faixa: "Branca", grau: "", whatsapp: "", cpf: "" }); setMsg("Professor criado!"); setTimeout(() => setMsg(""), 2000); carregar(); onRefresh(); }
   };
 
   if (loading) return <div className="p-12 text-center text-[#8A8A8A] text-sm">Carregando...</div>;
@@ -555,6 +556,11 @@ function TabProfessores({ onRefresh }: { onRefresh: () => void }) {
               <input type="number" min={1} max={4} value={novoProf.grau} onChange={(e) => setNovoProf({ ...novoProf, grau: e.target.value })}
                 className="w-full px-3 py-2 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0A0A0A]" />
             </div>
+            <div>
+              <label className="text-xs text-[#4A4A4A] mb-1 block">CPF (senha do professor)</label>
+              <input value={novoProf.cpf} onChange={(e) => setNovoProf({ ...novoProf, cpf: e.target.value })}
+                className="w-full px-3 py-2 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0A0A0A]" placeholder="000.000.000-00" />
+            </div>
           </div>
           <div className="flex gap-3">
             <button onClick={criar} disabled={salvando}
@@ -603,6 +609,11 @@ function TabProfessores({ onRefresh }: { onRefresh: () => void }) {
                     <input type="number" min={1} max={4} value={draft.grau ?? ""} onChange={(e) => setDraft({ ...draft, grau: parseInt(e.target.value) || undefined })}
                       className="w-full px-3 py-2 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0A0A0A]" />
                   </div>
+                  <div>
+                    <label className="text-xs text-[#4A4A4A] mb-1 block">CPF (senha do professor)</label>
+                    <input value={(draft as ProfessorAdmin).cpf ?? ""} onChange={(e) => setDraft({ ...draft, cpf: e.target.value } as Partial<ProfessorAdmin>)}
+                      className="w-full px-3 py-2 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0A0A0A]" placeholder="000.000.000-00" />
+                  </div>
                 </div>
                 <div className="flex gap-3">
                   <button onClick={() => salvar(p.id)} disabled={salvando}
@@ -625,9 +636,10 @@ function TabProfessores({ onRefresh }: { onRefresh: () => void }) {
                     </p>
                   </div>
                   <p className="hidden sm:block text-xs text-[#4A4A4A]">{p.whatsapp || <span className="text-[#E5E5E5]">Sem WhatsApp</span>}</p>
+                  <p className="hidden md:block text-xs text-[#4A4A4A]">CPF: {p.cpf || <span className="text-[#E5E5E5]">não cadastrado</span>}</p>
                 </div>
                 <div className="flex gap-3 shrink-0">
-                  <button onClick={() => { setEditandoId(p.id); setDraft({ nome: p.nome, apelido: p.apelido ?? "", faixa: p.faixa, grau: p.grau ?? undefined, whatsapp: p.whatsapp }); }}
+                  <button onClick={() => { setEditandoId(p.id); setDraft({ nome: p.nome, apelido: p.apelido ?? "", faixa: p.faixa, grau: p.grau ?? undefined, whatsapp: p.whatsapp, cpf: p.cpf ?? "" } as Partial<ProfessorAdmin>); }}
                     className="text-xs font-bold uppercase tracking-widest text-[#0A0A0A] hover:text-[#555]">
                     Editar
                   </button>
