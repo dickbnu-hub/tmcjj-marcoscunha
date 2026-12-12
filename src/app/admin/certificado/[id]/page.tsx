@@ -112,15 +112,18 @@ export default function CertificadoPage() {
           overflow: "hidden",
         }}>
 
-          {/* QR Code — canto superior direito, abaixo da moldura */}
-          <div style={{ position: "absolute", top: "7%", right: "3%" }}>
+          {/* QR Code — canto superior direito, dentro da moldura */}
+          <div style={{ position: "absolute", top: "9%", right: "3%", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
             <QRCodeSVG
               value={typeof window !== "undefined" ? `${window.location.origin}/verificar/${id}` : `/verificar/${id}`}
-              size={72}
+              size={62}
               bgColor="transparent"
               fgColor="#1A1A1A"
               level="M"
             />
+            <span style={{ fontSize: 7, color: "#5A4010", letterSpacing: 0.5, textAlign: "center", fontFamily: "serif", textTransform: "uppercase" }}>
+              Autenticidade Verificável
+            </span>
           </div>
 
           {/* Nome do aluno — entre "Certificamos a" e "a graduação de" */}
