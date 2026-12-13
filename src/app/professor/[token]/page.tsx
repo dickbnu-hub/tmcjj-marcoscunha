@@ -303,7 +303,17 @@ function Dashboard({ token, prof, onReload }: { token: string; prof: ProfData; o
                     </div>
                     <div className="flex items-center gap-3">
                       {g.status === "aprovado" && (
-                        <span className="text-[10px] text-green-400 font-semibold tracking-widest uppercase">Aprovado</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] text-green-400 font-semibold tracking-widest uppercase">Aprovado</span>
+                          <a
+                            href={`/verificar/${g.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] text-[#4A4A4A] hover:text-white border border-[#2a2a2a] hover:border-[#4A4A4A] px-2 py-1 transition-colors uppercase tracking-widest"
+                          >
+                            Certificado
+                          </a>
+                        </div>
                       )}
                       {g.status !== "aprovado" && (
                         <>
