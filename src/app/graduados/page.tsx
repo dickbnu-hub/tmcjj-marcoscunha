@@ -10,15 +10,23 @@ const MESES = [
 ];
 
 const BELT_COLORS: Record<string, { bg: string; tip: string; label: string }> = {
-  "Faixa Branca":  { bg: "#E8E8E8", tip: "#1A1A1A", label: "Branca" },
-  "Faixa Cinza":   { bg: "#808080", tip: "#1A1A1A", label: "Cinza" },
-  "Faixa Amarela": { bg: "#F5C518", tip: "#1A1A1A", label: "Amarela" },
-  "Faixa Laranja": { bg: "#E87820", tip: "#1A1A1A", label: "Laranja" },
-  "Faixa Verde":   { bg: "#1E7B1E", tip: "#1A1A1A", label: "Verde" },
-  "Faixa Azul":    { bg: "#1A5BB5", tip: "#1A1A1A", label: "Azul" },
-  "Faixa Roxa":    { bg: "#6B1DB5", tip: "#1A1A1A", label: "Roxa" },
-  "Faixa Marrom":  { bg: "#6B3010", tip: "#1A1A1A", label: "Marrom" },
-  "Faixa Preta":   { bg: "#1A1A1A", tip: "#CC0000", label: "Preta" },
+  "Faixa Branca":          { bg: "#E8E8E8", tip: "#1A1A1A", label: "Branca" },
+  "Faixa Cinza e Branca":  { bg: "#808080", tip: "#E8E8E8", label: "Cinza e Branca" },
+  "Faixa Cinza":           { bg: "#808080", tip: "#1A1A1A", label: "Cinza" },
+  "Faixa Cinza e Preta":   { bg: "#808080", tip: "#1A1A1A", label: "Cinza e Preta" },
+  "Faixa Amarela e Branca":{ bg: "#F5C518", tip: "#E8E8E8", label: "Amarela e Branca" },
+  "Faixa Amarela":         { bg: "#F5C518", tip: "#1A1A1A", label: "Amarela" },
+  "Faixa Amarela e Preta": { bg: "#F5C518", tip: "#1A1A1A", label: "Amarela e Preta" },
+  "Faixa Laranja e Branca":{ bg: "#E87820", tip: "#E8E8E8", label: "Laranja e Branca" },
+  "Faixa Laranja":         { bg: "#E87820", tip: "#1A1A1A", label: "Laranja" },
+  "Faixa Laranja e Preta": { bg: "#E87820", tip: "#1A1A1A", label: "Laranja e Preta" },
+  "Faixa Verde e Branca":  { bg: "#1E7B1E", tip: "#E8E8E8", label: "Verde e Branca" },
+  "Faixa Verde":           { bg: "#1E7B1E", tip: "#1A1A1A", label: "Verde" },
+  "Faixa Verde e Preta":   { bg: "#1E7B1E", tip: "#1A1A1A", label: "Verde e Preta" },
+  "Faixa Azul":            { bg: "#1A5BB5", tip: "#1A1A1A", label: "Azul" },
+  "Faixa Roxa":            { bg: "#6B1DB5", tip: "#1A1A1A", label: "Roxa" },
+  "Faixa Marrom":          { bg: "#6B3010", tip: "#1A1A1A", label: "Marrom" },
+  "Faixa Preta":           { bg: "#1A1A1A", tip: "#CC0000", label: "Preta" },
 };
 
 function grauLabel(grau: number | null, faixa: string) {

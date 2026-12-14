@@ -5,8 +5,13 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 
 const FAIXAS_ALUNO = [
-  "Faixa Branca", "Faixa Cinza", "Faixa Amarela", "Faixa Laranja",
-  "Faixa Verde", "Faixa Azul", "Faixa Roxa", "Faixa Marrom", "Faixa Preta",
+  // Adulto
+  "Faixa Branca", "Faixa Azul", "Faixa Roxa", "Faixa Marrom", "Faixa Preta",
+  // Kids / Teens
+  "Faixa Cinza e Branca", "Faixa Cinza", "Faixa Cinza e Preta",
+  "Faixa Amarela e Branca", "Faixa Amarela", "Faixa Amarela e Preta",
+  "Faixa Laranja e Branca", "Faixa Laranja", "Faixa Laranja e Preta",
+  "Faixa Verde e Branca", "Faixa Verde", "Faixa Verde e Preta",
 ];
 
 function getGrauOpcoes(faixa: string) {
