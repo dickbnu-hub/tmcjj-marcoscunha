@@ -24,6 +24,10 @@ function grauParaTexto(grau: number | null, faixa: string): string {
   return faixa === "Faixa Preta" ? `${grau}º Dan` : `${grau}º Grau`;
 }
 
+function capitalizarNome(v: string) {
+  return v.replace(/(^\w|\s\w)/g, (c) => c.toUpperCase());
+}
+
 function formatCPF(v: string) {
   const d = v.replace(/\D/g, "").slice(0, 11);
   return d.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, (_, a, b, c, e) =>
@@ -262,7 +266,7 @@ function Dashboard({ token, prof, onReload }: { token: string; prof: ProfData; o
                   <div className="p-4 bg-[#111111] border border-[#2a2a2a] space-y-3">
                     <input
                       value={editNome}
-                      onChange={(e) => setEditNome(e.target.value)}
+                      onChange={(e) => setEditNome(capitalizarNome(e.target.value))}
                       className="w-full bg-[#0D0D0D] border border-[#1a1a1a] text-white px-3 py-2 text-sm focus:outline-none focus:border-[#4A4A4A]"
                     />
                     <input
@@ -344,7 +348,7 @@ function Dashboard({ token, prof, onReload }: { token: string; prof: ProfData; o
             <input
               type="text"
               value={nomeAluno}
-              onChange={(e) => setNomeAluno(e.target.value)}
+              onChange={(e) => setNomeAluno(capitalizarNome(e.target.value))}
               placeholder="Nome completo do aluno"
               className="w-full bg-[#111111] border border-[#1a1a1a] text-white placeholder-[#4A4A4A] px-4 py-3 text-sm focus:outline-none focus:border-[#4A4A4A] transition-colors"
             />
