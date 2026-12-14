@@ -691,6 +691,14 @@ const STATUS_GRAD_COR: Record<string, string> = {
   rejeitado: "bg-red-50 text-red-700 border-red-200",
 };
 
+const FAIXAS_GRAD = [
+  "Faixa Branca", "Faixa Azul", "Faixa Roxa", "Faixa Marrom", "Faixa Preta",
+  "Faixa Cinza e Branca", "Faixa Cinza", "Faixa Cinza e Preta",
+  "Faixa Amarela e Branca", "Faixa Amarela", "Faixa Amarela e Preta",
+  "Faixa Laranja e Branca", "Faixa Laranja", "Faixa Laranja e Preta",
+  "Faixa Verde e Branca", "Faixa Verde", "Faixa Verde e Preta",
+];
+
 function TabGraduacoes() {
   const [graduacoes, setGraduacoes] = useState<GraduacaoAdmin[]>([]);
   const [links, setLinks] = useState<ProfToken[]>([]);
@@ -698,6 +706,8 @@ function TabGraduacoes() {
   const [gerandoLinks, setGerandoLinks] = useState(false);
   const [copiado, setCopiado] = useState<number | null>(null);
   const [msg, setMsg] = useState("");
+  const [editandoId, setEditandoId] = useState<number | null>(null);
+  const [editDraft, setEditDraft] = useState<{ nomeAluno: string; faixa: string; grau: string; dataGraduacao: string }>({ nomeAluno: "", faixa: "", grau: "", dataGraduacao: "" });
 
   const BASE_URL = typeof window !== "undefined" ? window.location.origin : "";
 
@@ -758,6 +768,33 @@ function TabGraduacoes() {
   const excluir = async (id: number) => {
     if (!confirm("Excluir esta graduação?")) return;
     await fetch(`/api/admin/graduacoes/${id}`, { method: "DELETE" });
+    carregar();
+  };
+
+  const abrirEdicao = (g: GraduacaoAdmin) => {
+    setEditandoId(g.id);
+    setEditDraft({
+      nomeAluno: g.nomeAluno,
+      faixa: g.faixa,
+      grau: g.grau !== null ? String(g.grau) : "",
+      dataGraduacao: g.dataGraduacao ? g.dataGraduacao.substring(0, 10) : "",
+    });
+  };
+
+  const salvarEdicao = async (id: number) => {
+    await fetch(`/api/admin/graduacoes/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nomeAluno: editDraft.nomeAluno,
+        faixa: editDraft.faixa,
+        grau: editDraft.grau === "" ? null : editDraft.grau,
+        dataGraduacao: editDraft.dataGraduacao || null,
+      }),
+    });
+    setEditandoId(null);
+    setMsg("Graduação atualizada!");
+    setTimeout(() => setMsg(""), 2000);
     carregar();
   };
 
@@ -845,7 +882,52 @@ function TabGraduacoes() {
                 </tr>
               </thead>
               <tbody>
-                {graduacoes.map((g) => (
+                {graduacoes.map((g) => editandoId === g.id ? (
+                  <tr key={g.id} className="border-b border-[#F2F2F2] bg-[#FFFDE7]">
+                    <td className="px-4 py-2">
+                      <input
+                        value={editDraft.nomeAluno}
+                        onChange={(e) => setEditDraft({ ...editDraft, nomeAluno: e.target.value })}
+                        className="w-full border border-[#E5E5E5] px-2 py-1 text-sm focus:outline-none focus:border-[#0A0A0A]"
+                      />
+                    </td>
+                    <td className="px-4 py-2">
+                      <select
+                        value={editDraft.faixa}
+                        onChange={(e) => setEditDraft({ ...editDraft, faixa: e.target.value, grau: "" })}
+                        className="w-full border border-[#E5E5E5] px-2 py-1 text-sm focus:outline-none focus:border-[#0A0A0A]"
+                      >
+                        {FAIXAS_GRAD.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </td>
+                    <td className="px-4 py-2">
+                      <input
+                        type="date"
+                        value={editDraft.dataGraduacao}
+                        onChange={(e) => setEditDraft({ ...editDraft, dataGraduacao: e.target.value })}
+                        className="w-full border border-[#E5E5E5] px-2 py-1 text-sm focus:outline-none focus:border-[#0A0A0A]"
+                      />
+                    </td>
+                    <td className="px-4 py-2 text-xs text-[#8A8A8A]">{g.professor.nome}</td>
+                    <td className="px-4 py-2">
+                      <span className={`px-2 py-1 border text-xs rounded-sm ${STATUS_GRAD_COR[g.status] ?? ""}`}>
+                        {STATUS_GRAD[g.status] ?? g.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => salvarEdicao(g.id)}
+                          className="text-xs font-bold text-green-700 hover:text-green-900 uppercase tracking-widest">
+                          Salvar
+                        </button>
+                        <button onClick={() => setEditandoId(null)}
+                          className="text-xs text-[#8A8A8A] hover:text-[#0A0A0A] uppercase tracking-widest">
+                          Cancelar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
                   <tr key={g.id} className="border-b border-[#F2F2F2] hover:bg-[#FAFAFA]">
                     <td className="px-4 py-3 font-medium">{g.nomeAluno}</td>
                     <td className="px-4 py-3 text-[#4A4A4A]">
@@ -864,6 +946,10 @@ function TabGraduacoes() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
+                        <button onClick={() => abrirEdicao(g)}
+                          className="text-xs text-[#8A8A8A] hover:text-[#0A0A0A] uppercase tracking-widest">
+                          Editar
+                        </button>
                         {g.status !== "aprovado" && (
                           <button onClick={() => mudarStatus(g.id, "aprovado")}
                             className="text-xs font-bold text-green-700 hover:text-green-900 uppercase tracking-widest">

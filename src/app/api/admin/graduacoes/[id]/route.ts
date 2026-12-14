@@ -22,6 +22,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if ("publicada" in body) {
     data.publicada = Boolean(body.publicada);
   }
+  if ("nomeAluno" in body && body.nomeAluno?.trim()) {
+    data.nomeAluno = String(body.nomeAluno).trim();
+  }
+  if ("faixa" in body && body.faixa?.trim()) {
+    data.faixa = String(body.faixa).trim();
+  }
+  if ("grau" in body) {
+    data.grau = body.grau === null || body.grau === "" ? null : parseInt(body.grau);
+  }
+  if ("dataGraduacao" in body) {
+    data.dataGraduacao = body.dataGraduacao ? new Date(body.dataGraduacao) : null;
+  }
 
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ error: "Nenhum campo para atualizar." }, { status: 400 });
