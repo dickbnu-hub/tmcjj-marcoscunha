@@ -708,6 +708,8 @@ function TabGraduacoes() {
   const [msg, setMsg] = useState("");
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [editDraft, setEditDraft] = useState<{ nomeAluno: string; faixa: string; grau: string; dataGraduacao: string }>({ nomeAluno: "", faixa: "", grau: "", dataGraduacao: "" });
+  const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
+  const [aprovandoTodos, setAprovandoTodos] = useState(false);
 
   const BASE_URL = typeof window !== "undefined" ? window.location.origin : "";
 
@@ -743,18 +745,20 @@ function TabGraduacoes() {
     setTimeout(() => setCopiado(null), 2000);
   };
 
+  // Atualiza estado local sem recarregar tudo (evita piscar)
   const mudarStatus = async (id: number, status: string) => {
+    setGraduacoes((prev) => prev.map((g) => g.id === id ? { ...g, status } : g));
     await fetch(`/api/admin/graduacoes/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
-    setMsg(status === "aprovado" ? "Aluno aprovado!" : "Rejeitado.");
+    setMsg(status === "aprovado" ? "Aprovado!" : "Rejeitado.");
     setTimeout(() => setMsg(""), 2000);
-    carregar();
   };
 
   const togglePublicada = async (id: number, publicada: boolean) => {
+    setGraduacoes((prev) => prev.map((g) => g.id === id ? { ...g, publicada } : g));
     await fetch(`/api/admin/graduacoes/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -762,13 +766,13 @@ function TabGraduacoes() {
     });
     setMsg(publicada ? "Publicado no site!" : "Removido do site.");
     setTimeout(() => setMsg(""), 2000);
-    carregar();
   };
 
   const excluir = async (id: number) => {
     if (!confirm("Excluir esta graduação?")) return;
+    setGraduacoes((prev) => prev.filter((g) => g.id !== id));
+    setSelecionados((prev) => { const s = new Set(prev); s.delete(id); return s; });
     await fetch(`/api/admin/graduacoes/${id}`, { method: "DELETE" });
-    carregar();
   };
 
   const abrirEdicao = (g: GraduacaoAdmin) => {
@@ -782,6 +786,10 @@ function TabGraduacoes() {
   };
 
   const salvarEdicao = async (id: number) => {
+    const grauNum = editDraft.grau === "" ? null : parseInt(editDraft.grau);
+    setGraduacoes((prev) => prev.map((g) => g.id === id
+      ? { ...g, nomeAluno: editDraft.nomeAluno, faixa: editDraft.faixa, grau: grauNum, dataGraduacao: editDraft.dataGraduacao || null }
+      : g));
     await fetch(`/api/admin/graduacoes/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -793,9 +801,43 @@ function TabGraduacoes() {
       }),
     });
     setEditandoId(null);
-    setMsg("Graduação atualizada!");
+    setMsg("Atualizado!");
     setTimeout(() => setMsg(""), 2000);
-    carregar();
+  };
+
+  const aprovarTodos = async () => {
+    const pend = graduacoes.filter((g) => g.status === "pendente");
+    if (!pend.length) return;
+    if (!confirm(`Aprovar ${pend.length} graduação(ões) pendente(s)?`)) return;
+    setAprovandoTodos(true);
+    setGraduacoes((prev) => prev.map((g) => g.status === "pendente" ? { ...g, status: "aprovado" } : g));
+    await Promise.all(pend.map((g) =>
+      fetch(`/api/admin/graduacoes/${g.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "aprovado" }),
+      })
+    ));
+    setAprovandoTodos(false);
+    setMsg(`${pend.length} aprovado(s)!`);
+    setTimeout(() => setMsg(""), 3000);
+  };
+
+  const toggleSelecionado = (id: number) => {
+    setSelecionados((prev) => {
+      const s = new Set(prev);
+      s.has(id) ? s.delete(id) : s.add(id);
+      return s;
+    });
+  };
+
+  const selecionarAprovados = () => {
+    setSelecionados(new Set(graduacoes.filter((g) => g.status === "aprovado").map((g) => g.id)));
+  };
+
+  const imprimirSelecionados = () => {
+    if (!selecionados.size) return;
+    window.open(`/admin/certificados/imprimir?ids=${[...selecionados].join(",")}`, "_blank");
   };
 
   const pendentes = graduacoes.filter((g) => g.status === "pendente").length;
@@ -866,8 +908,35 @@ function TabGraduacoes() {
 
       {/* Lista de graduações */}
       <div className="bg-white border border-[#E5E5E5]">
-        <div className="px-5 py-4 border-b border-[#E5E5E5]">
+        <div className="px-5 py-4 border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs font-bold tracking-widest uppercase text-[#4A4A4A]">Graduações submetidas</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {msg && <span className="text-xs text-green-600 font-medium">{msg}</span>}
+            {pendentes > 0 && (
+              <button onClick={aprovarTodos} disabled={aprovandoTodos}
+                className="px-3 py-1.5 bg-green-700 text-white text-xs font-bold tracking-widest uppercase hover:bg-green-800 disabled:opacity-50">
+                {aprovandoTodos ? "Aprovando..." : `Aprovar todos (${pendentes})`}
+              </button>
+            )}
+            {aprovados > 0 && (
+              <button onClick={selecionarAprovados}
+                className="px-3 py-1.5 border border-[#E5E5E5] text-xs text-[#4A4A4A] tracking-widest uppercase hover:border-[#0A0A0A]">
+                Selecionar aprovados
+              </button>
+            )}
+            {selecionados.size > 0 && (
+              <button onClick={imprimirSelecionados}
+                className="px-3 py-1.5 bg-[#0A0A0A] text-white text-xs font-bold tracking-widest uppercase hover:bg-[#333]">
+                Imprimir ({selecionados.size})
+              </button>
+            )}
+            {selecionados.size > 0 && (
+              <button onClick={() => setSelecionados(new Set())}
+                className="text-xs text-[#8A8A8A] hover:text-[#0A0A0A] uppercase tracking-widest">
+                Limpar seleção
+              </button>
+            )}
+          </div>
         </div>
         {graduacoes.length === 0 ? (
           <p className="px-5 py-10 text-sm text-[#8A8A8A]">Nenhuma graduação submetida ainda.</p>
@@ -876,6 +945,12 @@ function TabGraduacoes() {
             <table className="w-full text-sm">
               <thead className="border-b border-[#E5E5E5] bg-[#F2F2F2]">
                 <tr>
+                  <th className="px-4 py-3 w-8">
+                    <input type="checkbox"
+                      checked={selecionados.size > 0 && graduacoes.filter((g) => g.status === "aprovado").every((g) => selecionados.has(g.id))}
+                      onChange={(e) => e.target.checked ? selecionarAprovados() : setSelecionados(new Set())}
+                      className="cursor-pointer" title="Selecionar todos aprovados" />
+                  </th>
                   {["Aluno", "Nova Faixa", "Data", "Professor", "Status", ""].map((h) => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-bold tracking-widest uppercase text-[#4A4A4A]">{h}</th>
                   ))}
@@ -884,6 +959,7 @@ function TabGraduacoes() {
               <tbody>
                 {graduacoes.map((g) => editandoId === g.id ? (
                   <tr key={g.id} className="border-b border-[#F2F2F2] bg-[#FFFDE7]">
+                    <td className="px-4 py-2" />
                     <td className="px-4 py-2">
                       <input
                         value={editDraft.nomeAluno}
@@ -928,7 +1004,15 @@ function TabGraduacoes() {
                     </td>
                   </tr>
                 ) : (
-                  <tr key={g.id} className="border-b border-[#F2F2F2] hover:bg-[#FAFAFA]">
+                  <tr key={g.id} className={`border-b border-[#F2F2F2] hover:bg-[#FAFAFA] ${selecionados.has(g.id) ? "bg-blue-50" : ""}`}>
+                    <td className="px-4 py-3">
+                      {g.status === "aprovado" && (
+                        <input type="checkbox"
+                          checked={selecionados.has(g.id)}
+                          onChange={() => toggleSelecionado(g.id)}
+                          className="cursor-pointer" />
+                      )}
+                    </td>
                     <td className="px-4 py-3 font-medium">{g.nomeAluno}</td>
                     <td className="px-4 py-3 text-[#4A4A4A]">
                       {g.faixa}{g.grau ? ` · ${g.grau}° ${g.faixa === "Faixa Preta" ? "Dan" : "Grau"}` : ""}
@@ -959,7 +1043,7 @@ function TabGraduacoes() {
                         {g.status === "aprovado" && (
                           <a href={`/admin/certificado/${g.id}`} target="_blank" rel="noreferrer"
                             className="text-xs font-bold text-blue-700 hover:text-blue-900 uppercase tracking-widest">
-                            Certificado
+                            Cert.
                           </a>
                         )}
                         {g.status === "aprovado" && (
@@ -970,9 +1054,9 @@ function TabGraduacoes() {
                                 ? "text-green-700 hover:text-red-600"
                                 : "text-[#8A8A8A] hover:text-green-700"
                             }`}
-                            title={g.publicada ? "Clique para remover do site" : "Clique para publicar no site"}
+                            title={g.publicada ? "Remover do site" : "Publicar no site"}
                           >
-                            {g.publicada ? "✓ Publicado" : "Publicar"}
+                            {g.publicada ? "✓ Site" : "Publicar"}
                           </button>
                         )}
                         {g.status !== "rejeitado" && (
