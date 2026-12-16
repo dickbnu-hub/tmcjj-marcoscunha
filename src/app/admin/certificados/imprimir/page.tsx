@@ -188,11 +188,12 @@ function ImprimirContent() {
             break-after: page;
             display: block;
           }
+          /* Redimensiona o cert para A4 paisagem diretamente —
+             transform não reduz o layout box e faz cortar o fundo */
           .cert-inner {
-            width: 1240px;
-            height: 877px;
-            transform: scale(0.9035);
-            transform-origin: top left;
+            width: 297mm !important;
+            height: 210mm !important;
+            transform: none !important;
           }
         }
       `}</style>
