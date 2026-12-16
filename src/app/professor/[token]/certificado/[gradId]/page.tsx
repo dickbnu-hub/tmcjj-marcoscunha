@@ -20,18 +20,19 @@ interface TemplateConfig {
   dayLeft: string;
   monthLeft: string;
   yearLeft: string;
+  showYear: boolean;
 }
 
 function getTemplate(profNome: string, parceiroNome?: string | null): TemplateConfig {
   const p = (profNome || "").toLowerCase();
   const par = (parceiroNome || "").toLowerCase();
   if (p.includes("bruna") || p.includes("amanda") || par.includes("bruna") || par.includes("amanda"))
-    return { img: "/cert-bruna-amanda.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
+    return { img: "/cert-bruna-amanda.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%", showYear: true };
   if (p.includes("wolgher"))
-    return { img: "/cert-marcus.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
+    return { img: "/cert-marcus.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%", showYear: true };
   if (p.includes("layla"))
-    return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
-  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "33%", monthLeft: "43%", yearLeft: "65%" };
+    return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%", showYear: true };
+  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "34%", monthLeft: "44%", yearLeft: "65%", showYear: false };
 }
 
 interface GradCert {
@@ -182,7 +183,9 @@ export default function CertificadoProfessorPage() {
           {/* Data — posições específicas por template */}
           <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.dayLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>{dia}</span>
           <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.monthLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>{mes}</span>
-          <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.yearLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>{ano}</span>
+          {tmpl.showYear && (
+            <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.yearLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>{ano}</span>
+          )}
         </div>
       </div>
     </div>
