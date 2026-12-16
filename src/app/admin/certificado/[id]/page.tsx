@@ -33,7 +33,9 @@ function getTemplate(profNome: string, parceiroNome?: string | null): TemplateCo
   if (p.includes("layla"))
     return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%", showYear: true };
   // Luiz André / default — ano já impresso no template
-  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "34%", monthLeft: "44%", yearLeft: "65%", showYear: false };
+  // dayLeft 40%: dia começa após "Data de expedição" (termina ~37.8%)
+  // monthLeft 52%: mês começa após "de" conector (termina ~49.8%)
+  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "40%", monthLeft: "52%", yearLeft: "65%", showYear: false };
 }
 
 interface GradCert {

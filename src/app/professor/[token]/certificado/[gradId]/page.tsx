@@ -32,7 +32,7 @@ function getTemplate(profNome: string, parceiroNome?: string | null): TemplateCo
     return { img: "/cert-marcus.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%", showYear: true };
   if (p.includes("layla"))
     return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%", showYear: true };
-  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "34%", monthLeft: "44%", yearLeft: "65%", showYear: false };
+  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "40%", monthLeft: "52%", yearLeft: "65%", showYear: false };
 }
 
 interface GradCert {
