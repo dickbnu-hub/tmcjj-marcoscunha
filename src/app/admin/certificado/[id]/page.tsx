@@ -14,16 +14,25 @@ function grauLabel(grau: number | null, faixa: string) {
   return faixa === "Faixa Preta" ? ` ${grau}º Dan` : ` ${grau}º Grau`;
 }
 
-function getTemplate(profNome: string, parceiroNome?: string | null): string {
+interface TemplateConfig {
+  img: string;
+  dateTop: string;
+  dayLeft: string;
+  monthLeft: string;
+  yearLeft: string;
+}
+
+function getTemplate(profNome: string, parceiroNome?: string | null): TemplateConfig {
   const p = (profNome || "").toLowerCase();
   const par = (parceiroNome || "").toLowerCase();
   if (p.includes("bruna") || p.includes("amanda") || par.includes("bruna") || par.includes("amanda"))
-    return "/cert-bruna-amanda.png";
+    return { img: "/cert-bruna-amanda.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
   if (p.includes("wolgher"))
-    return "/cert-marcus.png";
+    return { img: "/cert-marcus.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
   if (p.includes("layla"))
-    return "/cert-layla.png";
-  return "/cert-luiz-andre.png";
+    return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
+  // Luiz André / default
+  return { img: "/cert-luiz-andre.png", dateTop: "71%", dayLeft: "36%", monthLeft: "45%", yearLeft: "56%" };
 }
 
 interface GradCert {
@@ -59,7 +68,7 @@ export default function CertificadoPage() {
   const mes  = MESES[dataObj.getMonth()];
   const ano  = dataObj.getFullYear();
 
-  const template = getTemplate(grad.professor.nome, grad.professor.parceiro?.nome);
+  const tmpl = getTemplate(grad.professor.nome, grad.professor.parceiro?.nome);
 
   return (
     <div style={{ background: "#555", minHeight: "100vh", padding: "24px 0", display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -106,7 +115,7 @@ export default function CertificadoPage() {
           width: 1240,
           height: 877,
           position: "relative",
-          backgroundImage: `url('${template}')`,
+          backgroundImage: `url('${tmpl.img}')`,
           backgroundSize: "100% 100%",
           backgroundRepeat: "no-repeat",
           overflow: "hidden",
@@ -155,14 +164,14 @@ export default function CertificadoPage() {
             {grad.faixa}{grauLabel(grad.grau, grad.faixa)}
           </div>
 
-          {/* Data — três spans nas lacunas do template */}
-          <span className="cert-gothic" style={{ position: "absolute", top: "73%", left: "47%", fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+          {/* Data — posições específicas por template */}
+          <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.dayLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
             {dia}
           </span>
-          <span className="cert-gothic" style={{ position: "absolute", top: "73%", left: "54%", fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+          <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.monthLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
             {mes}
           </span>
-          <span className="cert-gothic" style={{ position: "absolute", top: "73%", left: "65%", fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+          <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.yearLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
             {ano}
           </span>
 
