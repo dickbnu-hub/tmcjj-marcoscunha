@@ -35,7 +35,7 @@ function getTemplate(profNome: string, parceiroNome?: string | null): TemplateCo
   // Luiz André / default — ano já impresso no template
   // dayLeft 40%: dia começa após "Data de expedição" (termina ~37.8%)
   // monthLeft 52%: mês começa após "de" conector (termina ~49.8%)
-  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "40%", monthLeft: "52%", yearLeft: "65%", showYear: false };
+  return { img: "/cert-luiz-andre.png", dateTop: "68%", dayLeft: "40%", monthLeft: "52%", yearLeft: "65%", showYear: false };
 }
 
 interface GradCert {
