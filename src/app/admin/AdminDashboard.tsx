@@ -906,6 +906,49 @@ function TabGraduacoes() {
         </div>
       </div>
 
+      {/* Imprimir por Professor */}
+      {aprovados > 0 && (() => {
+        const porProf = graduacoes
+          .filter((g) => g.status === "aprovado")
+          .reduce((acc, g) => {
+            const k = g.professor.id;
+            if (!acc[k]) acc[k] = { nome: g.professor.nome, ids: [] };
+            acc[k].ids.push(g.id);
+            return acc;
+          }, {} as Record<number, { nome: string; ids: number[] }>);
+        const grupos = Object.values(porProf).sort((a, b) => a.nome.localeCompare(b.nome));
+        const todosIds = graduacoes.filter((g) => g.status === "aprovado").map((g) => g.id);
+        return (
+          <div className="bg-white border border-[#E5E5E5]">
+            <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between gap-3">
+              <p className="text-xs font-bold tracking-widest uppercase text-[#4A4A4A]">Imprimir Certificados por Professor</p>
+              <button
+                onClick={() => window.open(`/admin/certificados/imprimir?ids=${todosIds.join(",")}`, "_blank")}
+                className="px-3 py-1.5 border border-[#E5E5E5] text-xs text-[#4A4A4A] tracking-widest uppercase hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
+              >
+                Imprimir todos ({todosIds.length})
+              </button>
+            </div>
+            <div className="divide-y divide-[#F2F2F2]">
+              {grupos.map((g) => (
+                <div key={g.nome} className="px-5 py-3 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold">{g.nome}</p>
+                    <p className="text-xs text-[#8A8A8A]">{g.ids.length} certificado{g.ids.length !== 1 ? "s" : ""} aprovado{g.ids.length !== 1 ? "s" : ""}</p>
+                  </div>
+                  <button
+                    onClick={() => window.open(`/admin/certificados/imprimir?ids=${g.ids.join(",")}`, "_blank")}
+                    className="px-4 py-2 bg-[#0A0A0A] text-white text-xs font-bold tracking-widest uppercase hover:bg-[#333]"
+                  >
+                    Imprimir ({g.ids.length})
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Lista de graduações */}
       <div className="bg-white border border-[#E5E5E5]">
         <div className="px-5 py-4 border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3">
