@@ -173,27 +173,29 @@ function ImprimirContent() {
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          @page { size: A4 landscape; margin: 0; }
+          /* Retrato: Safari não fecha a janela em retrato.
+             Cert girado 90° CCW — vira o papel p/ ler normalmente. */
+          @page { size: A4 portrait; margin: 0; }
           html, body { margin: 0; padding: 0; background: white; }
           .no-print { display: none !important; }
           body { overflow: visible; }
 
           .cert-page {
-            width: 297mm;
-            height: 210mm;
+            width: 210mm;
+            height: 297mm;
             overflow: hidden;
             margin: 0;
             box-shadow: none;
             page-break-after: always;
             break-after: page;
             display: block;
+            position: relative;
           }
-          /* Redimensiona o cert para A4 paisagem diretamente —
-             transform não reduz o layout box e faz cortar o fundo */
           .cert-inner {
             width: 297mm !important;
             height: 210mm !important;
-            transform: none !important;
+            transform: translate(0, 297mm) rotate(-90deg) !important;
+            transform-origin: top left !important;
           }
         }
       `}</style>
@@ -230,11 +232,10 @@ function ImprimirContent() {
           background: "#F59E0B", color: "#1A1A1A",
           fontSize: 11, fontWeight: "bold", borderRadius: 4, lineHeight: 1.5,
         }}>
-          ⚠ No diálogo de impressão do Safari:&nbsp;
+          ⚠ No diálogo do Safari:&nbsp;
           <span style={{ fontWeight: "normal" }}>
-            Orientação → <strong>Horizontal</strong> &nbsp;·&nbsp;
-            Margens → <strong>Nenhuma</strong> &nbsp;·&nbsp;
-            Marcar <strong>"Imprimir fundos"</strong>
+            Deixe em <strong>Vertical</strong> &nbsp;·&nbsp;
+            Margens → <strong>Nenhuma</strong>
           </span>
         </div>
       </div>
