@@ -160,9 +160,19 @@ function ImprimirContent() {
           margin: 0 auto 32px;
           box-shadow: 0 4px 24px rgba(0,0,0,0.3);
         }
-        .cert-inner { width: 1240px; height: 877px; }
+        .cert-inner {
+          width: 1240px;
+          height: 877px;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
 
         @media print {
+          /* força fundo/imagens mesmo com "Imprimir fundos" desmarcado */
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
           @page { size: A4 landscape; margin: 0; }
           html, body { margin: 0; padding: 0; background: white; }
           .no-print { display: none !important; }
@@ -191,9 +201,9 @@ function ImprimirContent() {
       <div className="no-print" style={{
         position: "sticky", top: 0, zIndex: 10,
         background: "#1A1A1A", color: "#FFF",
-        padding: "12px 24px", display: "flex", alignItems: "center", gap: 16,
+        padding: "10px 24px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
       }}>
-        <span style={{ fontWeight: "bold", fontSize: 13, letterSpacing: 1 }}>
+        <span style={{ fontWeight: "bold", fontSize: 13, letterSpacing: 1, whiteSpace: "nowrap" }}>
           {loading ? "Carregando…" : `${grads.length} certificado(s)`}
         </span>
         <button
@@ -202,20 +212,30 @@ function ImprimirContent() {
           style={{
             padding: "8px 24px", background: "#FFF", color: "#1A1A1A",
             border: "none", cursor: "pointer", fontWeight: "bold", fontSize: 13,
-            letterSpacing: 1, opacity: loading ? 0.4 : 1,
+            letterSpacing: 1, opacity: loading ? 0.4 : 1, whiteSpace: "nowrap",
           }}
         >
-          Imprimir / Salvar PDF
+          🖨 Imprimir / Salvar PDF
         </button>
         <button
           onClick={() => window.close()}
-          style={{ padding: "8px 16px", background: "transparent", color: "#AAA", border: "1px solid #555", cursor: "pointer", fontSize: 12 }}
+          style={{ padding: "8px 16px", background: "transparent", color: "#AAA", border: "1px solid #555", cursor: "pointer", fontSize: 12, whiteSpace: "nowrap" }}
         >
           Fechar
         </button>
-        <span style={{ color: "#888", fontSize: 11, marginLeft: 8 }}>
-          Configure: Paisagem · Sem margens · Plano de fundo ativado
-        </span>
+        {/* Instruções para Safari */}
+        <div style={{
+          marginLeft: 8, padding: "6px 12px",
+          background: "#F59E0B", color: "#1A1A1A",
+          fontSize: 11, fontWeight: "bold", borderRadius: 4, lineHeight: 1.5,
+        }}>
+          ⚠ No diálogo de impressão do Safari:&nbsp;
+          <span style={{ fontWeight: "normal" }}>
+            Orientação → <strong>Horizontal</strong> &nbsp;·&nbsp;
+            Margens → <strong>Nenhuma</strong> &nbsp;·&nbsp;
+            Marcar <strong>"Imprimir fundos"</strong>
+          </span>
+        </div>
       </div>
 
       {/* Certificados */}
