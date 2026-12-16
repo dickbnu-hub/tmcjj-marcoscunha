@@ -31,7 +31,7 @@ function getTemplate(profNome: string, parceiroNome?: string | null): TemplateCo
     return { img: "/cert-marcus.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
   if (p.includes("layla"))
     return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
-  return { img: "/cert-luiz-andre.png", dateTop: "69%", dayLeft: "24%", monthLeft: "36%", yearLeft: "63%" };
+  return { img: "/cert-luiz-andre.png", dateTop: "73%", dayLeft: "33%", monthLeft: "43%", yearLeft: "65%" };
 }
 
 interface GradCert {
@@ -84,8 +84,10 @@ export default function CertificadoProfessorPage() {
   return (
     <div style={{ background: "#555", minHeight: "100vh", padding: "24px 0", display: "flex", flexDirection: "column", alignItems: "center" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@700&display=swap');
         .cert-gothic { font-family: 'UnifrakturMaguntia', 'Cloister Black', serif; }
+        .cert-name  { font-family: 'Cinzel', serif; font-weight: 700; }
+        .cert-grad  { font-family: 'Cinzel', serif; font-weight: 700; }
         @media print {
           @page { size: A4 landscape; margin: 0; }
           html, body { margin: 0; padding: 0; background: white; }
@@ -160,18 +162,18 @@ export default function CertificadoProfessorPage() {
           </div>
 
           {/* Nome do aluno */}
-          <div className="cert-gothic" style={{
+          <div className="cert-name" style={{
             position: "absolute", top: "41%", left: "5%", right: "5%",
-            textAlign: "center", fontSize: 46, letterSpacing: 1,
+            textAlign: "center", fontSize: 42, letterSpacing: 1,
             color: "#1A1A1A", lineHeight: 1, transform: "translateY(-50%)",
           }}>
             {grad.nomeAluno}
           </div>
 
           {/* Graduação */}
-          <div className="cert-gothic" style={{
+          <div className="cert-grad" style={{
             position: "absolute", top: "57%", left: 0, right: 0,
-            textAlign: "center", fontSize: 44, color: "#1A1A1A",
+            textAlign: "center", fontSize: 42, color: "#1A1A1A",
           }}>
             {grad.faixa}{grauLabel(grad.grau, grad.faixa)}
           </div>
