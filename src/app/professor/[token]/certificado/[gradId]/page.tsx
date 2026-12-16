@@ -84,10 +84,11 @@ export default function CertificadoProfessorPage() {
   return (
     <div style={{ background: "#555", minHeight: "100vh", padding: "24px 0", display: "flex", flexDirection: "column", alignItems: "center" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@700&display=swap');
-        .cert-gothic { font-family: 'UnifrakturMaguntia', 'Cloister Black', serif; }
-        .cert-name  { font-family: 'Cinzel', serif; font-weight: 700; }
-        .cert-grad  { font-family: 'Cinzel', serif; font-weight: 700; }
+        @import url('https://fonts.cdnfonts.com/css/cloister-black');
+        @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap');
+        .cert-gothic { font-family: 'Cloister Black', 'UnifrakturMaguntia', serif; }
+        .cert-name  { font-family: 'Cloister Black', 'UnifrakturMaguntia', serif; }
+        .cert-grad  { font-family: 'Cloister Black', 'UnifrakturMaguntia', serif; }
         @media print {
           @page { size: A4 landscape; margin: 0; }
           html, body { margin: 0; padding: 0; background: white; }
@@ -172,7 +173,7 @@ export default function CertificadoProfessorPage() {
 
           {/* Graduação */}
           <div className="cert-grad" style={{
-            position: "absolute", top: "57%", left: 0, right: 0,
+            position: "absolute", top: "54%", left: 0, right: 0,
             textAlign: "center", fontSize: 42, color: "#1A1A1A",
           }}>
             {grad.faixa}{grauLabel(grad.grau, grad.faixa)}
