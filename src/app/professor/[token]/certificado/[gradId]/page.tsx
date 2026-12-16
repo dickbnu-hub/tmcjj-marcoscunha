@@ -31,7 +31,7 @@ function getTemplate(profNome: string, parceiroNome?: string | null): TemplateCo
     return { img: "/cert-marcus.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
   if (p.includes("layla"))
     return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
-  return { img: "/cert-luiz-andre.png", dateTop: "73%", dayLeft: "33%", monthLeft: "43%", yearLeft: "65%" };
+  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "33%", monthLeft: "43%", yearLeft: "65%" };
 }
 
 interface GradCert {
@@ -173,8 +173,8 @@ export default function CertificadoProfessorPage() {
 
           {/* Graduação */}
           <div className="cert-grad" style={{
-            position: "absolute", top: "54%", left: 0, right: 0,
-            textAlign: "center", fontSize: 42, color: "#1A1A1A",
+            position: "absolute", top: "51%", left: 0, right: 0,
+            textAlign: "center", fontSize: 48, color: "#1A1A1A",
           }}>
             {grad.faixa}{grauLabel(grad.grau, grad.faixa)}
           </div>

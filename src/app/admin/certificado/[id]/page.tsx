@@ -32,7 +32,7 @@ function getTemplate(profNome: string, parceiroNome?: string | null): TemplateCo
   if (p.includes("layla"))
     return { img: "/cert-layla.png", dateTop: "73%", dayLeft: "47%", monthLeft: "54%", yearLeft: "65%" };
   // Luiz André / default
-  return { img: "/cert-luiz-andre.png", dateTop: "73%", dayLeft: "33%", monthLeft: "43%", yearLeft: "65%" };
+  return { img: "/cert-luiz-andre.png", dateTop: "70%", dayLeft: "33%", monthLeft: "43%", yearLeft: "65%" };
 }
 
 interface GradCert {
@@ -157,11 +157,11 @@ export default function CertificadoPage() {
           {/* Graduação — centralizada no espaço vazio */}
           <div className="cert-grad" style={{
             position: "absolute",
-            top: "54%",
+            top: "51%",
             left: 0,
             right: 0,
             textAlign: "center",
-            fontSize: 42,
+            fontSize: 48,
             color: "#1A1A1A",
           }}>
             {grad.faixa}{grauLabel(grad.grau, grad.faixa)}
