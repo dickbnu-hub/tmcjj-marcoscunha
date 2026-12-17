@@ -58,11 +58,10 @@ function CertPage({ grad, origin }: { grad: GradCert; origin: string }) {
         width: 1240,
         height: 877,
         position: "relative",
-        backgroundImage: `url('${tmpl.img}')`,
-        backgroundSize: "100% 100%",
-        backgroundRepeat: "no-repeat",
         overflow: "hidden",
       }}>
+        {/* Template como <img> — html-to-image não captura background-image CSS */}
+        <img src={tmpl.img} alt="" style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "block" }} />
         {/* QR Code */}
         <div style={{ position: "absolute", top: "13%", right: "11%", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
           <QRCodeSVG
