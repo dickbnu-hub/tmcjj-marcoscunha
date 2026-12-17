@@ -193,9 +193,15 @@ function ImprimirContent() {
           }
           .cert-inner {
             width: 297mm !important;
-            height: 210mm !important;
+            height: 209mm !important;
             transform: translate(0, 297mm) rotate(-90deg) !important;
             transform-origin: top left !important;
+          }
+          /* elimina fundo cinza e padding do wrapper entre certs */
+          .certs-wrapper {
+            background: white !important;
+            padding: 0 !important;
+            min-height: 0 !important;
           }
         }
       `}</style>
@@ -241,7 +247,7 @@ function ImprimirContent() {
       </div>
 
       {/* Certificados */}
-      <div style={{ background: "#555", minHeight: "calc(100vh - 48px)", padding: "32px 0" }}>
+      <div className="certs-wrapper" style={{ background: "#555", minHeight: "calc(100vh - 48px)", padding: "32px 0" }}>
         {loading && (
           <div style={{ color: "#FFF", textAlign: "center", paddingTop: 80, fontSize: 15 }}>Carregando certificados…</div>
         )}
