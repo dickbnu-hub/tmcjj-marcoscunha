@@ -131,6 +131,7 @@ function ImprimirContent() {
   const [grads, setGrads] = useState<GradCert[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
+  const [gerandoPDF, setGerandoPDF] = useState(false);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   useEffect(() => {
@@ -143,6 +144,34 @@ function ImprimirContent() {
       .catch(() => { setErro("Erro ao carregar certificados."); setLoading(false); });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsParam]);
+
+  const gerarPDF = async () => {
+    setGerandoPDF(true);
+    try {
+      const { toPng } = await import("html-to-image");
+      const { jsPDF } = await import("jspdf");
+
+      const certDivs = Array.from(document.querySelectorAll<HTMLElement>(".cert-inner"));
+      if (!certDivs.length) return;
+
+      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+      for (let i = 0; i < certDivs.length; i++) {
+        if (i > 0) pdf.addPage();
+        const dataUrl = await toPng(certDivs[i], { pixelRatio: 2, cacheBust: true });
+        pdf.addImage(dataUrl, "PNG", 0, 0, 297, 210);
+      }
+
+      const blob = pdf.output("blob");
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
+    } catch (err) {
+      console.error("Erro ao gerar PDF:", err);
+      alert("Erro ao gerar PDF. Tente novamente.");
+    } finally {
+      setGerandoPDF(false);
+    }
+  };
 
   return (
     <>
@@ -160,54 +189,11 @@ function ImprimirContent() {
           margin: 0 auto 32px;
           box-shadow: 0 4px 24px rgba(0,0,0,0.3);
         }
-        .cert-inner {
-          width: 1240px;
-          height: 877px;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-
-        @media print {
-          /* força fundo/imagens mesmo com "Imprimir fundos" desmarcado */
-          * {
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          /* Retrato: Safari não fecha a janela em retrato.
-             Cert girado 90° CCW — vira o papel p/ ler normalmente. */
-          @page { size: A4 portrait; margin: 0; }
-          html, body { margin: 0; padding: 0; background: white; }
-          .no-print { display: none !important; }
-          body { overflow: visible; }
-
-          .cert-page {
-            width: 210mm;
-            height: 297mm;
-            overflow: hidden;
-            margin: 0;
-            box-shadow: none;
-            page-break-after: always;
-            break-after: page;
-            display: block;
-            position: relative;
-          }
-          .cert-inner {
-            width: 297mm !important;
-            height: 209mm !important;
-            transform: translate(0, 297mm) rotate(-90deg) !important;
-            transform-origin: top left !important;
-          }
-          /* elimina fundo cinza e padding do wrapper entre certs */
-          .certs-wrapper {
-            background: white !important;
-            padding: 0 !important;
-            min-height: 0 !important;
-          }
-        }
+        .cert-inner { width: 1240px; height: 877px; }
       `}</style>
 
       {/* Barra de controles */}
-      <div className="no-print" style={{
+      <div style={{
         position: "sticky", top: 0, zIndex: 10,
         background: "#1A1A1A", color: "#FFF",
         padding: "10px 24px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
@@ -216,15 +202,16 @@ function ImprimirContent() {
           {loading ? "Carregando…" : `${grads.length} certificado(s)`}
         </span>
         <button
-          onClick={() => window.print()}
-          disabled={loading || !grads.length}
+          onClick={gerarPDF}
+          disabled={loading || !grads.length || gerandoPDF}
           style={{
             padding: "8px 24px", background: "#FFF", color: "#1A1A1A",
-            border: "none", cursor: "pointer", fontWeight: "bold", fontSize: 13,
-            letterSpacing: 1, opacity: loading ? 0.4 : 1, whiteSpace: "nowrap",
+            border: "none", cursor: gerandoPDF ? "wait" : "pointer",
+            fontWeight: "bold", fontSize: 13, letterSpacing: 1,
+            opacity: (loading || gerandoPDF) ? 0.6 : 1, whiteSpace: "nowrap",
           }}
         >
-          🖨 Imprimir / Salvar PDF
+          {gerandoPDF ? `Gerando PDF… (${grads.length} cert.)` : "⬇ Baixar PDF"}
         </button>
         <button
           onClick={() => window.close()}
@@ -232,22 +219,13 @@ function ImprimirContent() {
         >
           Fechar
         </button>
-        {/* Instruções para Safari */}
-        <div style={{
-          marginLeft: 8, padding: "6px 12px",
-          background: "#F59E0B", color: "#1A1A1A",
-          fontSize: 11, fontWeight: "bold", borderRadius: 4, lineHeight: 1.5,
-        }}>
-          ⚠ No diálogo do Safari:&nbsp;
-          <span style={{ fontWeight: "normal" }}>
-            Deixe em <strong>Vertical</strong> &nbsp;·&nbsp;
-            Margens → <strong>Nenhuma</strong>
-          </span>
-        </div>
+        <span style={{ color: "#888", fontSize: 11, marginLeft: 4 }}>
+          PDF paisagem A4 — abre em nova aba pronto para imprimir ou salvar
+        </span>
       </div>
 
       {/* Certificados */}
-      <div className="certs-wrapper" style={{ background: "#555", minHeight: "calc(100vh - 48px)", padding: "32px 0" }}>
+      <div style={{ background: "#555", minHeight: "calc(100vh - 48px)", padding: "32px 0" }}>
         {loading && (
           <div style={{ color: "#FFF", textAlign: "center", paddingTop: 80, fontSize: 15 }}>Carregando certificados…</div>
         )}
