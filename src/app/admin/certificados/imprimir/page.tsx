@@ -2,6 +2,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
+import { renderCertCanvas } from "@/lib/certCanvas";
 
 const MESES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -60,10 +61,9 @@ function CertPage({ grad, origin }: { grad: GradCert; origin: string }) {
         position: "relative",
         overflow: "hidden",
       }}>
-        {/* Template como <img> — html-to-image não captura background-image CSS */}
-        <img src={tmpl.img} alt="" style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "block" }} />
+        <img data-pdf-bg src={tmpl.img} alt="" style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "block" }} />
         {/* QR Code */}
-        <div style={{ position: "absolute", top: "13%", right: "11%", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+        <div data-pdf-qr style={{ position: "absolute", top: "13%", right: "11%", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
           <QRCodeSVG
             value={`${origin}/verificar/${grad.id}`}
             size={62}
@@ -71,13 +71,13 @@ function CertPage({ grad, origin }: { grad: GradCert; origin: string }) {
             fgColor="#1A1A1A"
             level="M"
           />
-          <span style={{ fontSize: 7, color: "#5A4010", letterSpacing: 0.5, textAlign: "center", fontFamily: "serif", textTransform: "uppercase" }}>
+          <span data-pdf-text style={{ fontSize: 7, color: "#5A4010", letterSpacing: 0.5, textAlign: "center", fontFamily: "serif", textTransform: "uppercase" }}>
             Autenticidade Verificável
           </span>
         </div>
 
         {/* Nome do aluno */}
-        <div className="cert-name" style={{
+        <div data-pdf-text className="cert-name" style={{
           position: "absolute",
           top: "41%",
           left: "5%",
@@ -93,7 +93,7 @@ function CertPage({ grad, origin }: { grad: GradCert; origin: string }) {
         </div>
 
         {/* Graduação */}
-        <div className="cert-grad" style={{
+        <div data-pdf-text className="cert-grad" style={{
           position: "absolute",
           top: "51%",
           left: 0,
@@ -106,14 +106,14 @@ function CertPage({ grad, origin }: { grad: GradCert; origin: string }) {
         </div>
 
         {/* Data */}
-        <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.dayLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+        <span data-pdf-text className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.dayLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
           {dia}
         </span>
-        <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.monthLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+        <span data-pdf-text className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.monthLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
           {mes}
         </span>
         {tmpl.showYear && (
-          <span className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.yearLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
+          <span data-pdf-text className="cert-gothic" style={{ position: "absolute", top: tmpl.dateTop, left: tmpl.yearLeft, fontSize: 16, color: "#1A1A1A", whiteSpace: "nowrap" }}>
             {ano}
           </span>
         )}
@@ -147,26 +147,26 @@ function ImprimirContent() {
   const gerarPDF = async () => {
     setGerandoPDF(true);
     try {
-      const { toPng } = await import("html-to-image");
       const { jsPDF } = await import("jspdf");
+      await document.fonts.ready;
 
       const certDivs = Array.from(document.querySelectorAll<HTMLElement>(".cert-inner"));
       if (!certDivs.length) return;
 
-      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
 
       for (let i = 0; i < certDivs.length; i++) {
-        if (i > 0) pdf.addPage();
-        const dataUrl = await toPng(certDivs[i], { pixelRatio: 2, cacheBust: true });
-        pdf.addImage(dataUrl, "PNG", 0, 0, 297, 210);
+        const canvas = await renderCertCanvas(certDivs[i], 2.5);
+        if (i > 0) pdf.addPage("a4", "landscape");
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 297, 210);
+        canvas.width = 0;
+        canvas.height = 0;
       }
 
-      const blob = pdf.output("blob");
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
+      pdf.save(`certificados-${new Date().toISOString().slice(0, 10)}.pdf`);
     } catch (err) {
       console.error("Erro ao gerar PDF:", err);
-      alert("Erro ao gerar PDF. Tente novamente.");
+      alert("Erro ao gerar PDF. Recarregue a página e tente novamente.");
     } finally {
       setGerandoPDF(false);
     }
@@ -219,7 +219,7 @@ function ImprimirContent() {
           Fechar
         </button>
         <span style={{ color: "#888", fontSize: 11, marginLeft: 4 }}>
-          PDF paisagem A4 — abre em nova aba pronto para imprimir ou salvar
+          Baixa um PDF A4 paisagem — abra no Preview e imprima (a orientação é automática)
         </span>
       </div>
 
